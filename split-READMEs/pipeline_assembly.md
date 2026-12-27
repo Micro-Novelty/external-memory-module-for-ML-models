@@ -11,8 +11,10 @@
   - [PipelineAssembly using SGDRegressor](#using-sgdregressor)
   - [PipelineAssembly using TransformedTargetRegressor with SGDRegressor](#using-transformedtargetregressor-with-sgdregressor)
   - [PipelineAssembly using TransformedTargetRegressor with Ridge](#using-transformedtargetregressor-with-ridge)
-  - NOTE: some parameters are unsaved by PipelineAssembly, for more details, read:
-    - path: [unsaved_params.md](unsaved_params_docs.md)
+- [Anomaly detection models](#anomaly-detection-models)
+  - [PipelineAssembly using IsolationForest](#using-isolationforest)
+- NOTE: some parameters are unsaved by PipelineAssembly, for more details, read:
+   - path: [unsaved_params.md](unsaved_params_docs.md)
   
 
 
@@ -79,7 +81,7 @@ ________________________________________________________________________________
         True loads pickled blobs WITHOUT checking a signature, including unsigned ones from older versions. A warning
         is issued at construction. Use it only for a database nobody else can write to.
  
-- **register(model_instance, model_name)**: model_instance MLPClassifier, LinearRegression (without ()), model_name is a str. This function is used to register a model with the respective model_name.
+- **register(model_instance, model_name)**: model_instance MLPClassifier, LinearRegression (without ()), model_name is a str. This function is used to register a model with the respective model_name to PipelineAssembly.
 - **init_db(path_to_db)**: path_to_db = path to where database is inside user computer. This function is used to initialize a single SQlite database inside the user computer automatically.
 - **load_model(X, y, like=model_chosen**: X, y are user samples, like = model instance and params inside MODEL dict. This function is used load the saved parameters into a brand new model, where the brand new model will have an intact parameters from previous training, making it suitable for prediction. 
 - **build_pipeline(saved_model, saved_imputer, saved_scaler)**: saved_model, saved_imputer, saved_scaler contains saved parameters that is loaded into Pipeline class needed for training and predictions.
@@ -137,6 +139,9 @@ if saved_model is None:
 else:
     print('[>] Saved model loaded, saving model is not needed')
 
+# Place your ML prediction setup below: 
+# ...
+
 ```
 
    
@@ -186,6 +191,9 @@ if saved_model is None:
 else:
     print('[>] Saved model loaded, saving model is not needed')
 
+# Place your ML prediction setup below: 
+# ...
+
 ```
 
 ### Using SGDClassifier
@@ -233,6 +241,9 @@ if saved_model is None:
     mod.save_model(conn, X, y, pipeline)
 else:
     print('[>] Saved model loaded, saving model is not needed')
+
+# Place your ML prediction setup below: 
+# ...
 
 ```
 
@@ -284,6 +295,9 @@ if saved_model is None:
 else:
     print('[>] Saved model loaded, saving model is not needed')
 
+# Place your ML prediction setup below: 
+# ...
+
 ```
 
 ### Using Ridge
@@ -331,6 +345,9 @@ if saved_model is None:
     mod.save_model(conn, X, y, pipeline)
 else:
     print('[>] Saved model loaded, saving model is not needed')
+
+# Place your ML prediction setup below: 
+# ...
 
 ```
 
@@ -386,6 +403,9 @@ if saved_model is None:
     mod.save_model(conn, X, y, pipeline)
 else:
     print('[>] Saved model loaded, saving model is not needed')
+
+# Place your ML prediction setup below: 
+# ...
 
 ```
 
@@ -447,6 +467,9 @@ if saved_model is None:
 else:
     print('[>] Saved model loaded, saving model is not needed')
 
+# Place your ML prediction setup below: 
+# ...
+
 ```
 
 ### Using TransformedTargetRegressor with Ridge
@@ -500,5 +523,58 @@ if saved_model is None:
     mod.save_model(conn, X, y, pipeline)
 else:
     print('[>] Saved model loaded, saving model is not needed')
+
+# Place your ML prediction setup below: 
+# ...
+
+```
+
+## Anomaly detection models:
+
+### Using IsolationForest
+```python
+# ____________ setup _____________
+from sklearn.ensemble import IsolationForest
+from AbstractIntegratedModule import PipelineAssembly
+
+X, y = "All your samples here" # anomaly detection samples doesnt require train_test_split().
+
+# _____________ init _______________
+mod = PipelineAssembly()
+model_name = "iforest" 
+mod.register(IsolationForest, model_name) 
+
+db_path = "memory_storage.db" 
+conn = mod.init_db(db_path) 
+mod.list_memories(conn) 
+
+# ___________________ model setup ____________________________________
+MODEL = {model_name: lambda: IsolationForest(n_estimators=200, max_samples="auto", contamination=0.05,  # Expect ~5% anomalies
+            max_features=1.0, n_jobs=-1, random_state=42,
+        )}
+chosen_model = MODEL[model_name]() 
+
+
+# ________________________ Model parameters and weights retrieval ________________________
+saved_model, saved_imputer, saved_scaler = mod.load_model(X, y, like=chosen_model)
+
+# if saved_model is not None, the imputer and scaler is guaranteed to exist.
+if saved_model is not None:
+    pipeline = mod.build_pipeline(saved_model, saved_imputer, saved_scaler)   
+    mod.update(pipeline, X, None) # Anomaly detection doesnt require y and y_train and X_train.
+
+else:
+    pipeline = mod.new_pipeline(chosen_model)
+    pipeline.fit(X) # fit with X only.
+
+# ____________________________ Save Model parameters __________________________
+
+if saved_model is None:
+    mod.save_model(conn, X, None, pipeline) # y samples can be set to None here for anomaly detection models.
+else:
+    print('[>] Saved model loaded, saving model is not needed')
+
+# Place your ML prediction setup below: 
+# ...
 
 ```
