@@ -179,6 +179,7 @@ since local P2P testing requires it
 ### [CREDITS]:
 [=] Vulnerabiliy Reporters:
 - DU Hongfei
+- nicholaswilliamsons09
 
 
 
