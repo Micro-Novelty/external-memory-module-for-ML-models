@@ -75,7 +75,7 @@ import sklearn
 from scipy.stats import wasserstein_distance
 from sklearn.base import clone
 from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import (LinearRegression, LogisticRegression, LogisticRegressionCV,
                                   Ridge, SGDClassifier, SGDRegressor)
@@ -288,6 +288,9 @@ class PipelineAssembly:
         if issubclass(cls, RandomForestClassifier):
             return dict(dump=self._blob_dump, restore=self._blob_restore, update=self._grow,
                         task="classification", uses_blob=True, update_kind="continue")
+        if issubclass(cls, IsolationForest):
+            return dict(dump=self._blob_dump, restore=self._blob_restore, update=self._iforest_update,
+                        task="anomaly", uses_blob=True, update_kind="continue")
         if issubclass(cls, (LinearRegression, Ridge)):
             return dict(dump=self._linear_dump, restore=partial(self._linear_restore, cls=cls), update=self._refit,
                         task="regression", uses_blob=False, update_kind="refit")
@@ -1077,6 +1080,10 @@ class PipelineAssembly:
         return a
     
     def save_model(self, conn=None, X=None, Y=None, model=None, imputer=None, scaler=None, name=None):
+        if Y is None and X is not None and model is not None and not isinstance(model, str):
+            if self.spec_for(model).task == "anomaly".lower():
+                Y = np.zeros(len(X))            # unsupervised: a constant placeholder target
+                
         samples_none = X is None or Y is None
         models_none = model is None
         if samples_none:
@@ -1355,6 +1362,10 @@ class PipelineAssembly:
         'invalid_data', 'untrusted_blob' (last_error holds the reason for the last three), and last_match is None
         unless this call loaded something. strict=True re-raises those errors instead of returning None.
         threshold: with require_exact=False, the minimum data_similarity (0..1) for a memory to be accepted."""
+        if y is None and x is not None and like is not None:
+            if self.spec_for(like).task == "anomaly".lower():
+                y = np.zeros(len(x))            
+
         samples_none = x is None or y is None or like is None
         if samples_none:
             raise TypeError('[>] Some samples are None or model instance is missing, cannot proceed to save models')
@@ -1526,6 +1537,27 @@ class PipelineAssembly:
      
      
      
+    def _iforest_update(self, model, X, y=None, extra_trees=50, max_trees=1000, **_):
+        """Keep the old trees and add new ones grown on X. y is ignored (IsolationForest is unsupervised).
+        With contamination != 'auto', offset_ (the anomaly cut-off) is recomputed from THIS batch only."""
+        try:
+            if X.shape[1] != model.n_features_in_:
+                raise ValueError(f"the model expects {model.n_features_in_} features, got {X.shape[1]}")
+            n_new = min(extra_trees, max_trees - len(model.estimators_))
+            if n_new <= 0:
+                print(f"[>] forest already has {len(model.estimators_)} trees (max_trees={max_trees}); not growing")
+                return
+            # scores are normalised by ONE max_samples_, so new trees must use the same sample size as the old ones
+            if len(X) < model.max_samples_:
+                raise ValueError(f"update needs at least {model.max_samples_} rows (the old trees' sample size), "
+                                f"got {len(X)}")
+            model.set_params(warm_start=True, max_samples=int(model.max_samples_),
+                            n_estimators=len(model.estimators_) + n_new)
+            model.fit(X)
+        except Exception as e:
+            raise TypeError(f'[>] encountered error in isolationforest update: {e}')
+	      
+
     # ---------------------------------------------------------------- pipelines
     def _split_pipeline(self, obj):
         """Fitted Pipeline -> (final model, imputer, scaler), found by CLASS. The order is checked too, because
