@@ -70,6 +70,9 @@ ________________________________________________________________________________
    - SGDRegressor,
    - TransformedTargetRegressor with regressor Ridge model,
    - TransformedTargetRegressor with regressor SGDRegressor models
+
+   C. Anomaly detection model:
+   - IsolationForest
      
    - > Scikit-learn models that aren't listed above are not supported to run PipelineAssembly (Future updates will guarantee).
 
