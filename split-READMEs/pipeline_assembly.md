@@ -31,9 +31,8 @@ ________________________________________________________________________________
    - Constructor parameters (all optional)
     -------------------------------------
 
-    - **db_dir** : Points to user SQLite database directory meant to locate the database for memory retrieval.
-       db_dir="data" means %LOCALAPPDATA% on Windows, ~/Library/Application Support on macOS and ~/.local/share on Linux.
-      ex. db_dir = PipelineAssembly(db_dir="data") or PipelineAssembly(db_dir="~/my_models"). Consider db_dir="data" if Documents syncs to OneDrive or iCloud. Syncing can interfere with a live SQLite file, and it would also upload your signing key. (db_dir can be set to None most commonly, use init_db(dir_path) below for absolute path to your sqlite database).
+    - **db_dir** : Points to user SQLite database directory meant to locate the database for memory retrieval. db_dir="data" means %LOCALAPPDATA% on Windows, ~/Library/Application Support on macOS and ~/.local/share on Linux.
+      - ex. db_dir = PipelineAssembly(db_dir="data") or PipelineAssembly(db_dir="~/my_models"). Consider db_dir="data" if Documents syncs to OneDrive or iCloud. Syncing can interfere with a live SQLite file, and it would also upload your signing key. (db_dir can be set to None most commonly, use init_db(dir_path) below for absolute path to your sqlite database).
       
     - **hyper_setup** : list of str, or None (default)
         MLPClassifier only. Which MLP settings are saved. None saves every setting. A list saves only those names:
