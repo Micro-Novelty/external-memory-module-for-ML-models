@@ -3,7 +3,8 @@
 **Custom made specialized Python framework that provide external memory module for Scikit-learn models and optimizedd Deep learning models with built in external memory.**
 _________________________________________________________________________________________________
 
-<img width="800" height="530" alt="Cuplikan layar dari 2026-12-28 16-03-59" src="https://github.com/user-attachments/assets/07e9e990-27c3-4df5-9da3-96e39efc04f8" />
+<img width="800" height="530" alt="Cuplikan layar dari 2026-12-28 16-44-38" src="https://github.com/user-attachments/assets/66b8c3ff-2ba2-4d24-87e4-6e978b0eb046" />
+
 
 
 [![PyPI Downloads](https://static.pepy.tech/personalized-badge/abstractintegratedmodule?period=total&units=INTERNATIONAL_SYSTEM&left_color=BLACK&right_color=GREEN&left_text=downloads)](https://pepy.tech/projects/abstractintegratedmodule)
