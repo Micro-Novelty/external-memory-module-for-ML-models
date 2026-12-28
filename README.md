@@ -309,7 +309,7 @@ Forests are saved as signed pickles. The key comes from `blob_key=`, then the `M
 _______________________________________________________________________________________________________________
 
 ### Consider check
-  - [IntegratedPipeline module](https://github.com/Micro-Novelty/framework-for-stateful-continual-learning-machine-learnig-models/tree/integrated-pipeline-branches)
+  - [EXPERIMENTAL OPRION] [IntegratedPipeline module](https://github.com/Micro-Novelty/framework-for-stateful-continual-learning-machine-learnig-models/tree/integrated-pipeline-branches)
   - [ROADMAP.md](ROADMAP.md)
   - [SECURITY.md](SECURITY.md)
   - [Contributing.md](Contributing.md)
