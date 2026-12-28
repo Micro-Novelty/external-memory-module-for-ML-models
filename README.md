@@ -31,7 +31,7 @@ AbstractIntegratedModule or short as *AIM* is Python library that **provides an 
 > - This Framework is made to be used for local tasks where fast continuous training can be made as a background backend process, assuming user has time to wait for training to be completed and NOT intended to be used for tasks requiring very fast decision making (in milisencond range).
 > - Continuous Training requires higher RAM usage for regression tasks (Consider to batch samples to smaller samples, and feed to the Model one after another to form smaller memories).
 > - All of the files provided here can be found in the main Github repository, for users who read the README in PyPi, and wanted to try out the provided Python, shell or Dockerfile scripts for tests and demo, consider visiting the official github repository:
-> - link: https://github.com/Micro-Novelty/IntegratedPipeline-Specialized-Non-LLM-AI-Agent-Framework
+> - link: https://github.com/Micro-Novelty/external-memory-module-for-ML-models
 
 
 
@@ -89,11 +89,11 @@ ________________________________________________________________________________
 __________________________________________________________________________________________________
 
 ## PipelineAssembly intro:
-- PipelineAssembly is a helper module **specifically designed for providing a way to build regular scikit-learn (sklearn) Pipelines that contains sklearn models (MLP, LinearRegression,  RandomForest) where each Model parameters and weights inside the regular Pipeline is already registered to be saved into an external memory (SQLite database)**. In short, this module is a gateway to connect to the SQLite database to form stateful continual learning behavior specifically designed for sklearn models.
+- PipelineAssembly is a helper module **specifically designed for providing a way to build regular scikit-learn (sklearn) Pipelines that contains sklearn models (MLP, LinearRegression, RandomForest) where each Model parameters and weights inside the regular Pipeline is already registered to be saved into an external memory (SQLite database)**. In short, this module is a gateway to connect to the SQLite database to form stateful continual learning behavior specifically designed for sklearn models.
 
 - Benefits:
   - Saving model parameters and arguments are cheap without quickly accumulate as storage bloat as it was converted to binary (BLOB) inside the SQLite database and JSON for simpler parameter arguments.
-  - Model parameters retrieval only requires user to only pass the X, y samples and the model used, as arguments to the save_to_database() function, no constant memory strings to remember load saved parameters and weights. This provides user flexibility allowing them to continuously train their single model on other samples without creating its own specific memory name strings for each saved Model parameters.
+  - Model parameters retrieval only requires user to only pass the X, y samples and the model used, as arguments to the save_model() function, no constant memory strings to remember load saved parameters and weights. This provides user flexibility allowing them to continuously train their single model on other samples without creating its own specific memory name strings for each saved Model parameters.
 
 ## Architectural flow:
 <img width="800" height="500" alt="Alur PipelineAssembly Empat Langkah" src="https://github.com/user-attachments/assets/0d9e1f7e-6736-40f6-ace0-69b6d876863c" />
@@ -107,7 +107,7 @@ ________________________________________________________________________________
 
 | Requirement | Specification |
 | :--- | :--- |
-| **Python** | `v3.11 – 3.14` |
+| **Python** | `v3.10 – 3.14` |
 | **Scikit-learn** | `>= 1.5` |
 | **Input Data** | Classification, regression, or anomaly detection samples |
 
@@ -134,7 +134,7 @@ from sklearn.neural_network import MLPClassifier
 from AbstractIntegratedModule import PipelineAssembly
 from sklearn.model_selection import train_test_split
 
-X, y = "All your samples here"
+X, y = "<All your samples here>" # <- CHANGE THIS.
 X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42
     )  # split the data (important).
