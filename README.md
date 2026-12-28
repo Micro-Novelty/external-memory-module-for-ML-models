@@ -45,11 +45,13 @@ ________________________________________________________________________________
 - Author and Maintainer: Micro-Novelty and EpsitronNet-bot.
 - library Source-Code is Open-sourced with MIT License.
 - Main purpose: Provide an external memory module for scikit-learn models.
-  - experimental: Provide a framework to build Deep learning models optimized using Cython + PipelineAssembly style external memory already augmented for Transformer and LSTM.
-- Library installation: 
+  - Experimental: Provide a framework to build Deep learning models optimized using Cython + PipelineAssembly style external memory already augmented for Transformer and LSTM.
+    
+- Installation: 
   ```bash
   pip install AbstractIntegratedModule
-  python -m install AbstractIntegratedModule
+  python -m pip install AbstractIntegratedModule
+  python3 -m pip install AbstractIntegratedModule
   ```
 
 ### Github Link (for Visiting and cloning)
