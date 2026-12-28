@@ -1,4 +1,9 @@
 ## [-] Security Vulnerabilities report for AbstractIntegratedModule.
+
+### Report vulnerabilities:
+  - Contact Email: farrelp127@gmail.com
+  - Private disclosure requires rigorous proof of the discovered vulnerabilities, reproduction and impact.
+
 ### Note:
    - This section actively Documents regarding AbstractIntegratedModule Unpatched vulnerabilities (that is probably in progress of fixing) and Patched vulnerabilities in newer Versions of the library.
 
