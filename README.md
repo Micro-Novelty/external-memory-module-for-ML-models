@@ -327,7 +327,7 @@ ________________________________________________________________________________
 
 > - Claude code skill specifically for creating a Pytorch Model (MLP, Transformer, LSTM all in pytorch) that mimics AbstractIntegratedModule memory management system that Continuously learn:
 >  - Branch: [View Create continual learning pytorch model skill for claude Code](https://github.com/Micro-Novelty/IntegratedPipeline-Framework-for-Continual-learning-Machine-Learning-Models/tree/create-clm-model)
->  - Framework stress test: [View github actions for framework stress tests](https://github.com/Micro-Novelty/abstract-modules/actions)
+>  - Framework stress test (Both IntegratedPipeline and PipelineAssembly): [View github actions for framework stress tests](https://github.com/Micro-Novelty/abstract-modules/actions)
 >    - The stress test includes testing the framework using Github ARM64 and x86-64 runners. (Mac-OS runners might have issues).
 >    - Check out any jobs that has "Test wheels" that's where the framework is tested against Regular samples, P2P and asynchronous processing capabilities.
 >    - The asynchronous test might fail due to Github strict resource constraints, environment limits, and silent process terminations.
