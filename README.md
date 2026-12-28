@@ -95,10 +95,11 @@ ________________________________________________________________________________
 ________________________________________________________________________________________________
 
 ### Requirements:
- - Python v3.11 - 3.14,  - Scikit-learn version >= 1.5
+ - Python *v3.11 - 3.14*,  - Scikit-learn *version >= 1.5*
  - Classification or regression samples.
 
 - Supported scikit-learn models to use PipelineAssembly:
+
    A. Classification models:
    - MLPClassifier,
    - RandomForestClassifier,
