@@ -123,8 +123,11 @@ ________________________________________________________________________________
 
 
 
+
+_______________________________________________________________________________________________
+
 ### Quick usage:
-- Example using single MLP model:
+- Example using single MLP model (for other models, see NOTE below)
 ```python
 # ____________ imports  _____________
 from sklearn.neural_network import MLPClassifier
@@ -203,7 +206,7 @@ else:
 
 ```
 
-- See in depth explanations and other usage examples using PipelineAssembly with other Models (RandomForest, LogisticRegression, etc):
+- NOTE: See in depth explanations and other usage examples using PipelineAssembly with other Models (RandomForest, LogisticRegression, etc):
   - path: [pipeline_assembly_documentation.md](split-READMEs/pipeline_assembly.md)
 
 
