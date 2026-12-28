@@ -24,12 +24,17 @@ ________________________________________________________________________________
 - Functions that are important for initiating external memory setup:
 
 - **PipelineAssembly(hyper_setup=None, mlp_defaults=None, linear_hyper=None, sgd_avg_state=None,
-                 sgd_hyper=None, sample_rows=5000, blob_key=None, trust_blobs=False)**
+                 sgd_hyper=None, sample_rows=5000, blob_key=None, trust_blobs=False, db_dir=None)**
 
    - > Default usage (for only MLP model) = PipelineAssembly(mlp_defaults=defaults)
    - > Default usage (for other models except MLP) = PipelineAssembly() # no arguments.
    - Constructor parameters (all optional)
     -------------------------------------
+
+    - **db_dir** : Points to user SQLite database directory meant to locate the database for memory retrieval.
+       db_dir="data" means %LOCALAPPDATA% on Windows, ~/Library/Application Support on macOS and ~/.local/share on Linux.
+      ex. db_dir = PipelineAssembly(db_dir="data") or PipelineAssembly(db_dir="~/my_models"). Consider db_dir="data" if Documents syncs to OneDrive or iCloud. Syncing can interfere with a live SQLite file, and it would also upload your signing key. (db_dir can be set to None most commonly, use init_db(dir_path) below for absolute path to your sqlite database).
+      
     - **hyper_setup** : list of str, or None (default)
         MLPClassifier only. Which MLP settings are saved. None saves every setting. A list saves only those names:
         for each non-default setting the list leaves out, save_model warns, and on load that setting is taken from
@@ -82,7 +87,7 @@ ________________________________________________________________________________
         is issued at construction. Use it only for a database nobody else can write to.
  
 - **register(model_instance, model_name)**: model_instance MLPClassifier, LinearRegression (without ()), model_name is a str. This function is used to register a model with the respective model_name to PipelineAssembly.
-- **init_db(path_to_db)**: path_to_db = path to place your database inside user computer (path to specific user folder to create the database). This function is used to initialize a single SQlite database inside the user computer automatically.
+- **init_db(path_to_db)**: This function is used to initialize a single SQlite database inside the user computer automatically. argument *path_to_db = absolute path to place your SQLite database inside the computer* (path to specific user folder to create the database). 
 - **load_model(X, y, like=model_chosen**: X, y are user samples, like = model instance and params inside MODEL dict. This function is used load the saved parameters into a brand new model, where the brand new model will have an intact parameters from previous training, making it suitable for prediction. 
 - **build_pipeline(saved_model, saved_imputer, saved_scaler)**: saved_model, saved_imputer, saved_scaler contains saved parameters that is loaded into Pipeline class needed for training and predictions.
 - **update(loaded_pipeline, X_train, y_train)**: loaded_pipeline = a Pipeline class that contains a single model that contains a loaded parameters from previous load_model(). X_train and y_train are split samples from train_test_split()
