@@ -153,7 +153,7 @@ model_name = "mlp" # "mlp" name is freely customizable, can be change to any nam
 mod.register(MLPClassifier, model_name) 
 
 # database setup:
-db_path = "memory_storage.db" # path to your sqlite database.
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) path to your sqlite database.
 conn = mod.init_db(db_path) # create the database and connections, pass db_path as argument.
 
 mod.list_memories(conn) 
