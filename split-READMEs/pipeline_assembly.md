@@ -82,7 +82,7 @@ ________________________________________________________________________________
         is issued at construction. Use it only for a database nobody else can write to.
  
 - **register(model_instance, model_name)**: model_instance MLPClassifier, LinearRegression (without ()), model_name is a str. This function is used to register a model with the respective model_name to PipelineAssembly.
-- **init_db(path_to_db)**: path_to_db = path to where database is inside user computer. This function is used to initialize a single SQlite database inside the user computer automatically.
+- **init_db(path_to_db)**: path_to_db = path to place your database inside user computer (path to specific user folder to create the database). This function is used to initialize a single SQlite database inside the user computer automatically.
 - **load_model(X, y, like=model_chosen**: X, y are user samples, like = model instance and params inside MODEL dict. This function is used load the saved parameters into a brand new model, where the brand new model will have an intact parameters from previous training, making it suitable for prediction. 
 - **build_pipeline(saved_model, saved_imputer, saved_scaler)**: saved_model, saved_imputer, saved_scaler contains saved parameters that is loaded into Pipeline class needed for training and predictions.
 - **update(loaded_pipeline, X_train, y_train)**: loaded_pipeline = a Pipeline class that contains a single model that contains a loaded parameters from previous load_model(). X_train and y_train are split samples from train_test_split()
@@ -111,7 +111,7 @@ mod = PipelineAssembly()
 model_name = "rand_forest_classifier" 
 mod.register(RandomForestClassifier, model_name) 
 
-db_path = "memory_storage.db" 
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
 conn = mod.init_db(db_path) 
 mod.list_memories(conn) 
 
@@ -163,7 +163,7 @@ mod = PipelineAssembly()
 model_name = "logistic_regression" 
 mod.register(LogisticRegression, model_name) 
 
-db_path = "memory_storage.db" 
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
 conn = mod.init_db(db_path) 
 mod.list_memories(conn) 
 
@@ -214,7 +214,7 @@ mod = PipelineAssembly()
 model_name = "sgd_classifier" 
 mod.register(SGDClassifier, model_name) 
 
-db_path = "memory_storage.db" 
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
 conn = mod.init_db(db_path) 
 mod.list_memories(conn) 
 
@@ -267,7 +267,7 @@ mod = PipelineAssembly()
 model_name = "linear_regression" 
 mod.register(LinearRegression, model_name) 
 
-db_path = "memory_storage.db" 
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
 conn = mod.init_db(db_path) 
 mod.list_memories(conn) 
 
@@ -318,7 +318,7 @@ mod = PipelineAssembly()
 model_name = "ridge" 
 mod.register(Ridge, model_name) 
 
-db_path = "memory_storage.db" 
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
 conn = mod.init_db(db_path) 
 mod.list_memories(conn) 
 
@@ -369,7 +369,7 @@ mod = PipelineAssembly()
 model_name = "sgd_regressor" 
 mod.register(SGDRegressor, model_name) 
 
-db_path = "memory_storage.db" 
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
 conn = mod.init_db(db_path) 
 mod.list_memories(conn) 
 
@@ -428,7 +428,7 @@ mod = PipelineAssembly()
 model_name = "trans_target_reg" 
 mod.register(TransformedTargetRegressor, model_name) 
 
-db_path = "memory_storage.db" 
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
 conn = mod.init_db(db_path) 
 mod.list_memories(conn) 
 
@@ -491,7 +491,7 @@ mod = PipelineAssembly()
 model_name = "trans_target_reg_2" 
 mod.register(TransformedTargetRegressor, model_name) 
 
-db_path = "memory_storage.db" 
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
 conn = mod.init_db(db_path) 
 mod.list_memories(conn) 
 
@@ -544,7 +544,7 @@ mod = PipelineAssembly()
 model_name = "iforest" 
 mod.register(IsolationForest, model_name) 
 
-db_path = "memory_storage.db" 
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
 conn = mod.init_db(db_path) 
 mod.list_memories(conn) 
 
