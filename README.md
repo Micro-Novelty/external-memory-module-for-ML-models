@@ -204,6 +204,8 @@ else:
     # skip saving the model parameters if previous model parameters are loaded.
     print('[>] Saved model loaded, saving model is not needed')
 
+
+# Your prediction block below here... (or hyperparameter tuning).
 ```
 
 - NOTE: See in depth explanations and other usage examples using PipelineAssembly with other Models (RandomForest, LogisticRegression, etc):
