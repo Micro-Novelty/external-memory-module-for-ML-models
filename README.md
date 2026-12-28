@@ -16,7 +16,7 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________
 
 ### [Intro]:
-AbstractIntegratedModule is Python machine learning framework that **provides an external memory for python scikit-learn library and regular ML Models (MLP, Transformer) that is already backed by *external memory* from SQLite Database to store weights as memory, each memory inside the Model is auditable, transparent, and allows user to create a different memory for the Model to learn new things, without overwriting the *previous saved, trained weights* inside the SQlite Database from different tasks**. Users can firstly train the model, and load the required weights for that specific memory name for later usage, train the current Model with another task while preserving the previous trained weights as memory inside the SQlite Database.
+AbstractIntegratedModule or short as *AIM* is Python machine learning framework that **provides an external memory for python scikit-learn library and regular ML Models (MLP, Transformer) that is already backed by *external memory* from SQLite Database to store weights as memory, each memory inside the Model is auditable, transparent, and allows user to create a different memory for the Model to learn new things, without overwriting the *previous saved, trained weights* inside the SQlite Database from different tasks**. Users can firstly train the model, and load the required weights for that specific memory name for later usage, train the current Model with another task while preserving the previous trained weights as memory inside the SQlite Database.
 
 > [!IMPORTANT]
 > This framework does not provide a standalone, new novel Deep-learning algorithms for a near-perfect continual learning behavior model, it is a Python framework that utilized SQlite database as a way to save memory and provide an instruction to build a stateful continual learning memory augmented Machine learning model.
@@ -315,6 +315,15 @@ ________________________________________________________________________________
   > - Main Architectures for the entire library,
   > - Branch: [introduction, proofs and demo scripts](https://github.com/Micro-Novelty/IntegratedPipeline-Framework-for-Continual-learning-Machine-Learning-Models/tree/introduction)
   - > Library Python wheels provider repository: [Wheels provider repository)](https://github.com/Micro-Novelty/abstract-modules/releases)
+
+**Consider check our other project**
+
+> - Claude code skill specifically for creating a Pytorch Model (MLP, Transformer, LSTM all in pytorch) that mimics AbstractIntegratedModule memory management system that Continuously learn:
+>  - Branch: [View Create continual learning pytorch model skill for claude Code](https://github.com/Micro-Novelty/IntegratedPipeline-Framework-for-Continual-learning-Machine-Learning-Models/tree/create-clm-model)
+>  - Framework stress test: [View github actions for framework stress tests](https://github.com/Micro-Novelty/abstract-modules/actions)
+>    - The stress test includes testing the framework using Github ARM64 and x86-64 runners. (Mac-OS runners might have issues).
+>    - Check out any jobs that has "Test wheels" that's where the framework is tested against Regular samples, P2P and asynchronous processing capabilities.
+>    - The asynchronous test might fail due to Github strict resource constraints, environment limits, and silent process terminations.
   
 
 ### Source code
