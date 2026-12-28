@@ -251,7 +251,7 @@ class PipelineAssembly:
     last_match  : dict (name, key, exact, similarity, fingerprint) after a successful load, else None
     """
     def __init__(self, hyper_setup=None, mlp_defaults=None, linear_hyper=None, sgd_avg_state=None,
-                 sgd_hyper=None, sample_rows=5000, blob_key=None, trust_blobs=False):
+                 sgd_hyper=None, sample_rows=5000, blob_key=None, trust_blobs=False, db_dir=None):
         # every parameter is documented in the class docstring
         self.hyper_setup = hyper_setup
         self.mlp_defaults = mlp_defaults
@@ -268,6 +268,7 @@ class PipelineAssembly:
             warnings.warn("trust_blobs=True: pickled model blobs are loaded without signature verification", stacklevel=2)
         self._REGISTRY = {}
         self.db_path = None
+        self.db_dir = db_dir
         self._MLP_FALLBACK = dict(max_iter=1000, alpha=1e-3, early_stopping=True, n_iter_no_change=20)
  
         
@@ -873,22 +874,53 @@ class PipelineAssembly:
      
     
     
+    def _user_folder(self, kind):
+        """The user's Documents folder, or the per-user application data folder."""
+        home = os.path.expanduser("~")
+        if kind == "data":
+            if sys.platform == "win32":
+                return os.environ.get("LOCALAPPDATA") or os.path.join(home, "AppData", "Local")
+            if sys.platform == "darwin":
+                return os.path.join(home, "Library", "Application Support")
+            return os.environ.get("XDG_DATA_HOME") or os.path.join(home, ".local", "share")
+        if kind != "documents":
+            raise ValueError("db_dir must be 'documents', 'data' or a folder path")
+        if sys.platform == "win32":             # Documents may be moved (e.g. into OneDrive): ask Windows
+            try:
+                import winreg
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                    r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+                    return os.path.expandvars(winreg.QueryValueEx(k, "Personal")[0])
+            except OSError:
+                pass
+        elif sys.platform != "darwin":          # Linux: the folder name can be localised
+            config = os.environ.get("XDG_CONFIG_HOME") or os.path.join(home, ".config")
+            try:
+                with open(os.path.join(config, "user-dirs.dirs"), encoding="utf-8") as f:
+                    for line in f:
+                        if line.startswith("XDG_DOCUMENTS_DIR="):
+                            return line.split("=", 1)[1].strip().strip('"').replace("$HOME", home)
+            except OSError:
+                pass
+        return os.path.join(home, "Documents")
+
     def get_database_path(self, db_path):
+        """Absolute paths are kept. A relative name goes into db_dir= (or env MODEL_MEMORY_DIR):
+        'documents' (default) or 'data' give a PipelineAssembly folder there; anything else is a folder path."""
+        db_path = os.path.expanduser(os.fspath(db_path))
         if os.path.isabs(db_path):
             return db_path
-        if getattr(sys, 'frozen', False):
-            base = os.path.dirname(sys.executable)      # persistent, unlike _MEIPASS
-        elif '__file__' in globals():
-            base = os.path.dirname(os.path.abspath(__file__))
+        where = os.fspath(self.db_dir or os.environ.get("MODEL_MEMORY_DIR") or "documents")
+        if where in ("documents", "data"):
+            folder = os.path.join(self._user_folder(where), "PipelineAssembly")
         else:
-            base = os.getcwd()
-        
-        return os.path.join(base, db_path)
-    
-    
+            folder = os.path.abspath(os.path.expanduser(where))
+        return os.path.join(folder, db_path)
+
     def init_db(self, db_path):
         """Open (and create/upgrade) the database. Returns an OPEN connection: the caller closes it. The class's own
         save/load/list close theirs."""
+        os.makedirs(os.path.dirname(self.get_database_path(db_path)), exist_ok=True)
         conn = sqlite3.connect(self.get_database_path(db_path), timeout=10)
         try:
             conn.execute(_SCHEMA_1)          # table always exists
@@ -1081,9 +1113,8 @@ class PipelineAssembly:
     
     def save_model(self, conn=None, X=None, Y=None, model=None, imputer=None, scaler=None, name=None):
         if Y is None and X is not None and model is not None and not isinstance(model, str):
-            if self.spec_for(model).task == "anomaly".lower():
+            if self.spec_for(model).task == "anomaly":
                 Y = np.zeros(len(X))            # unsupervised: a constant placeholder target
-                
         samples_none = X is None or Y is None
         models_none = model is None
         if samples_none:
@@ -1363,9 +1394,8 @@ class PipelineAssembly:
         unless this call loaded something. strict=True re-raises those errors instead of returning None.
         threshold: with require_exact=False, the minimum data_similarity (0..1) for a memory to be accepted."""
         if y is None and x is not None and like is not None:
-            if self.spec_for(like).task == "anomaly".lower():
-                y = np.zeros(len(x))            
-
+            if self.spec_for(like).task == "anomaly":
+                y = np.zeros(len(x))            # same placeholder that save_model used
         samples_none = x is None or y is None or like is None
         if samples_none:
             raise TypeError('[>] Some samples are None or model instance is missing, cannot proceed to save models')
@@ -1540,23 +1570,19 @@ class PipelineAssembly:
     def _iforest_update(self, model, X, y=None, extra_trees=50, max_trees=1000, **_):
         """Keep the old trees and add new ones grown on X. y is ignored (IsolationForest is unsupervised).
         With contamination != 'auto', offset_ (the anomaly cut-off) is recomputed from THIS batch only."""
-        try:
-            if X.shape[1] != model.n_features_in_:
-                raise ValueError(f"the model expects {model.n_features_in_} features, got {X.shape[1]}")
-            n_new = min(extra_trees, max_trees - len(model.estimators_))
-            if n_new <= 0:
-                print(f"[>] forest already has {len(model.estimators_)} trees (max_trees={max_trees}); not growing")
-                return
-            # scores are normalised by ONE max_samples_, so new trees must use the same sample size as the old ones
-            if len(X) < model.max_samples_:
-                raise ValueError(f"update needs at least {model.max_samples_} rows (the old trees' sample size), "
-                                f"got {len(X)}")
-            model.set_params(warm_start=True, max_samples=int(model.max_samples_),
-                            n_estimators=len(model.estimators_) + n_new)
-            model.fit(X)
-        except Exception as e:
-            raise TypeError(f'[>] encountered error in isolationforest update: {e}')
-	      
+        if X.shape[1] != model.n_features_in_:
+            raise ValueError(f"the model expects {model.n_features_in_} features, got {X.shape[1]}")
+        n_new = min(extra_trees, max_trees - len(model.estimators_))
+        if n_new <= 0:
+            print(f"[>] forest already has {len(model.estimators_)} trees (max_trees={max_trees}); not growing")
+            return
+        # scores are normalised by ONE max_samples_, so new trees must use the same sample size as the old ones
+        if len(X) < model.max_samples_:
+            raise ValueError(f"update needs at least {model.max_samples_} rows (the old trees' sample size), "
+                             f"got {len(X)}")
+        model.set_params(warm_start=True, max_samples=int(model.max_samples_),
+                         n_estimators=len(model.estimators_) + n_new)
+        model.fit(X)
 
     # ---------------------------------------------------------------- pipelines
     def _split_pipeline(self, obj):
@@ -29038,4 +29064,3 @@ if __name__ == "__main__":
         print(f'|| Program Crashed...,  Error: {e}')
         traceback.print_exc()
         pass
-
