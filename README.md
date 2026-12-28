@@ -44,7 +44,8 @@ ________________________________________________________________________________
 - Development Stage on PyPi: [![PyPI version](https://img.shields.io/pypi/v/AbstractIntegratedModule.svg)](https://pypi.org/project/AbstractIntegratedModule/) Official Stable Release.
 - Author and Maintainer: Micro-Novelty and EpsitronNet-bot.
 - library Source-Code is Open-sourced with MIT License.
-- Purpose: Specifically designed to provide Framework to build stateful continual learning Machine Learning Models optimized for edge devices (ARM64).
+- Main purpose: Provide an external memory module for scikit-learn models.
+  - experimental: Provide a framework to build Deep learning models optimized using Cython + PipelineAssembly style external memory already augmented for Transformer and LSTM.
 - Library installation: 
   ```bash
   pip install AbstractIntegratedModule
