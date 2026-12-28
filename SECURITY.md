@@ -3,6 +3,7 @@
 ### Report vulnerabilities:
   - Contact Email: farrelp127@gmail.com
   - Private disclosure requires rigorous proof of the discovered vulnerabilities, reproduction and impact.
+  - Provide your github account name as a credit that can be used as reporter or analyst.
 
 ### Note:
    - This section actively Documents regarding AbstractIntegratedModule Unpatched vulnerabilities (that is probably in progress of fixing) and Patched vulnerabilities in newer Versions of the library.
