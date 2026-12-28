@@ -1,6 +1,6 @@
 # [=] AbstractIntegratedModule 
 
-**Custom made specialized Python framework that provides DL models and external memory module for machine-learning models optimized for edde devices**
+**Custom made specialized Python framework that provide external memory module for Scikit-learn models and optimizedd Deep learning models with built in external memory.**
 _________________________________________________________________________________________________
 
 <img width="800" height="400" alt="Energy_Consumption_Training py - Desktop - Visual Studio Code 18_10_2026 12_57_26" src="https://github.com/user-attachments/assets/a9ea0b41-3761-4302-bccb-a3228dd77fd3" />
