@@ -39,14 +39,7 @@
 
 - The frameworks Models are handled by numpy library while most >O(n2)+ heavy algorithms are accelerated using Cython, allowing the Models to be used efficiently from High-end embedded systems to regular consumed based PCs or Laptops without GPU (GPU acceleration will be considered in the future).
 - The framework as a whole contain built-in automatic augmented memory handler, Secure Peer-to-Peer (Multi-Agent) coordination with security layers as an option, and explainability module based on proof from in it's internal metrics, reducing black-box condition necessary for operational reliability.
-  
-> Consider check our other project:
-> - Claude code skill specifically for creating a Pytorch Model (MLP, Transformer, LSTM all in pytorch) that mimics AbstractIntegratedModule memory management system that Continuously learn:
->  - Branch: [View Create continual learning pytorch model skill for claude Code](https://github.com/Micro-Novelty/IntegratedPipeline-Framework-for-Continual-learning-Machine-Learning-Models/tree/create-clm-model)
->  - Framework stress test: [View github actions for framework stress tests](https://github.com/Micro-Novelty/abstract-modules/actions)
->    - The stress test includes testing the framework using Github ARM64 and x86-64 runners. (Mac-OS runners might have issues).
->    - Check out any jobs that has "Test wheels" that's where the framework is tested against Regular samples, P2P and asynchronous processing capabilities.
->    - The asynchronous test might fail due to Github strict resource constraints, environment limits, and silent process terminations.
+
 
 ----------------------------------
 
@@ -82,67 +75,8 @@ ________________________________________________________________________________
   - Separated README contents for better understanding: [split-READMEs](split-READMEs)
   - > Library Python wheels provider repository: [Wheels provider repository)](https://github.com/Micro-Novelty/abstract-modules/releases)
 
-____________________________________________________________________________________________________________________
-### Library Short Description
-- Development Stage on PyPi: [![PyPI version](https://img.shields.io/pypi/v/AbstractIntegratedModule.svg)](https://pypi.org/project/AbstractIntegratedModule/) Official Stable Release.
-- Author and Maintainer: Micro-Novelty and EpsitronNet-bot.
-- library Source-Code is Open-sourced with MIT License.
-- Purpose: Specifically designed to provide Framework to build stateful continual learning Machine Learning Models optimized for edge devices (ARM64).
-- Library installation: 
-  ```bash
-  pip install AbstractIntegratedModule
-  python -m install AbstractIntegratedModule
-  ```
+___________________________________________________________________________________________________________________
 
-### Github Link (for Visiting and cloning)
-> - https://github.com/Micro-Novelty/IntegratedPipeline-Specialized-Non-LLM-AI-Agent-Framework
-
-- The library published in PyPi includes precompiled binaries (Python wheels) for:
- - aarch64 manylinux_2_17+ architecture -> Python version 3.10, 3.11 only.
- - aarch64 musllinux_1.2+ architecture -> Python version 3.10, 3.11 only.
- - Windows 64 bit architecture (Python 3.10, 3.11, 3.12.
- - single tarball file for broad compatibilty accross different Architectures and versions compatible up to Python version 3.14.
- - Note:
-   - For Linux x86-64 and Mac-OS Python Wheels can be downloaded using pip steps below.
- ____________________________________________________________________________________________________
-- Library installation if you don't have aarch64 setup, you can download the correct wheel for your setup in this repository or by using pip:
-  - ✨ use pip for downloading the correct wheels for your setup:
-     - ```bash
-       pip install abstractintegratedmodule --extra-index-url https://Micro-Novelty.github.io/abstract-modules/whl/ --break-system-packages
-       # ensures proper installation by bypassing pip strict external download setup. 
-       ```
-       - Note: Using the above installation --extra-index method provides Python Wheels for:
-       - x86_64 and aarch64 with manylinux (v. 2.17+) and musllinux (v. 1.2+) architecture.
-       - macOS with aarch64 and x86_64 architecture. (v. 10.9+)
-       - All of this Wheels provided in the Repository Only Provides Wheels for python with version 3.10 3.11 and 3.12.
-       - This setup will automatically download the correct wheel Based on your python/pip version and OS / hardware architecture setup.
-
-- For specific module in Rust for handling and loading Weights and Parsing JSON values with reduced memory lookup overhead.
- - Consider using this Optimization library by using:
-    - ```bash
-      pip install abstract-weights-core
-      ```
-    - Note: This Optimization would help AbstractIntegratedModule with faster JSON parsing and much more flexible database handling handled efficiently using Rust programming language.
-   
-> - Frameworks Documentation:
->   - The library has been thoroughly first successfully tested in multiple environments from Windows to ARM64 QEMU Based Environment. The library is now robust for local usage for toy/hobby projects.
->   - Proven Works on ARM64 Environment using Github runners, Training and Prediction works efficient on Docker ARM64 environment with QEMU, good parallelizing behavior is  guaranteed.
->   - P2P Works efficiently in ARM64 Docker + QEMU, no conflicting socket and all prediction works efficiently.
->   - AWE setup Proven Efficient on Hard-uncontrolled dataset such as Activity Recognition from the given Database.
->   - LSTM is optimized efficiently for scarce data with AWE method.
->   - Robust advanced prediction capabilities proven effective on ARM64 Using MLP + LSTM Architectures.
->   - Transformer Optimized using Cython, reduced Memory overhead and Reduce CPU Usage, With Reduced Training Time is guaranteed.
->   - Reworked Prediction and training method for User convenience in controlling the Model's capabilities and reducing black-box.
->   - Continual-learning with memory persistence now has its own Automated workflow example that handles save and load memory properly while also handles different task categories (classification and regression type).
->   - Transformer is optimized for small samples using Novel alpha-based computing:
-      - > *alpha-based computing for Transformer documentation:* [introduction, proofs and demo scripts](https://github.com/Micro-Novelty/IntegratedPipeline-Framework-for-Continual-learning-Machine-Learning-Models/tree/introduction)
->   - benchmark documentation for QAT geometric init used inside the library:
->     - [benchmark_docs](performance_logs/benchmark_docs.md)
->   - benchmark scripts for reproducibility:
->     - There are plenty of python scripts you can try in QAT_benchmark_scripts folder.
->     - [benchmark_scripts](QAT_benchmark_scripts/init_benchmark.py)
-
-___________________________________________________________________________________________________       
 <img width="1280" height="600" alt="WhatsApp Image 2026-05-27 at 07 16 32" src="https://github.com/user-attachments/assets/4b58a556-45a3-419b-96fd-9c1b76cac574" />
 
 
@@ -216,13 +150,6 @@ prediction over Unpredictable environments, such as:
 
 > [>] Non-Representative data (Undersampled) : IntegratedPipeline Support's ambiguous data that comes from file with format such as CSV format to extract title's and label's necessary to create automatic dataset for Later use in training, making it optimized for specific task's and easier dataset creation with lower overfitting rate for reliability.
 
-- Consider check:
-> - Introduction to MANN Models, Transformer and LSTM,
-> - Proofs of library performance,
-> - Video documentation and P2P demo,
-> - Alpha based documentation for Transformer,
-> - Main Architectures for the entire library,
-> - Branch: [introduction, proofs and demo scripts](https://github.com/Micro-Novelty/IntegratedPipeline-Framework-for-Continual-learning-Machine-Learning-Models/tree/introduction)
 
 _____________________________________________________________________________________________________________
 [>] Architectural-Overview
@@ -407,20 +334,7 @@ ________________________________________________________________________________
      # Stop all agents
      docker-compose down
      ```
-   
-
-## Source code of AbstractIntegratedModule 
-- Note: The source code is provided in the repository.
-- [=] Full Monolithic extensively-documented source code (12K+ Lines): [AbstractIntegratedModule.py](src/AbstractIntegratedModule.py)
-- [=] Separated Modules of AbstractIntegratedModule With proper Documentation: [separated_module](separated_module)
-- [=] up-to-date Source code: [AbstractIntegratedModule.pyx](src/AbstractIntegratedModule.pyx) and [AbstractOptimizedModules.pyx](src/AbstractOptimizedModules.pyx) files for independent compilation or direct compiling on real ARM64 device or if you want to see the up-to-date, undocumented version of AbstractIntegratedModule library.
-- [lib.rs](rust_optimization_setups/lib.rs) that contains Rust optimization for Models weight handling.
-> - [~] Note:
->   - The source code is open and Free to anyone who:
->   - Use it: Run the software for any personal, academic, or commercial purpose.
->   - Modify it: Change the source code to fit their needs.
->   - Distribute it: Share the original or modified code with others.
->   - Commercialize it: Package, brand, and sell the software for profit.
+  
 
 ______________________________________________________________________________________________________________________
 ## library in-depth Usage
