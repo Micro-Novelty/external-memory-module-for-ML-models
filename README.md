@@ -15,7 +15,7 @@ ________________________________________________________________________________
 [![Last commit](https://img.shields.io/github/last-commit/Micro-Novelty/IntegratedPipeline-Framework-for-Continual-learning-Machine-Learning-Models)](https://github.com/Micro-Novelty/IntegratedPipeline-Framework-for-Continual-learning-Machine-Learning-Models/commits)
 _________________________________________________________________________________________________
 
-### [Intro]:
+## Intro:
 AbstractIntegratedModule or short as *AIM* is Python machine learning framework that **provides an external memory for python scikit-learn library and regular ML Models (MLP, Transformer) that is already backed by *external memory* from SQLite Database to store weights as memory, each memory inside the Model is auditable, transparent, and allows user to create a different memory for the Model to learn new things, without overwriting the *previous saved, trained weights* inside the SQlite Database from different tasks**. Users can firstly train the model, and load the required weights for that specific memory name for later usage, train the current Model with another task while preserving the previous trained weights as memory inside the SQlite Database.
 
 > [!IMPORTANT]
@@ -40,7 +40,7 @@ AbstractIntegratedModule or short as *AIM* is Python machine learning framework 
 
 
 ____________________________________________________________________________________________________________________
-### Library Short Description
+## Library Short Description
 - Development Stage on PyPi: [![PyPI version](https://img.shields.io/pypi/v/AbstractIntegratedModule.svg)](https://pypi.org/project/AbstractIntegratedModule/) Official Stable Release.
 - Author and Maintainer: Micro-Novelty and EpsitronNet-bot.
 - library Source-Code is Open-sourced with MIT License.
@@ -83,43 +83,44 @@ ________________________________________________________________________________
       pip install abstract-weights-core
       ```
     - Note: This Optimization would help AbstractIntegratedModule IntegratedPipeline module with faster JSON parsing and much more flexible database handling handled efficiently using Rust programming language.
+
+
    
 __________________________________________________________________________________________________
 
-### PipelineAssembly intro:
+## PipelineAssembly intro:
 - PipelineAssembly is a helper module **specifically designed for providing a way to build regular scikit-learn (sklearn) Pipelines that contains sklearn models (MLP, LinearRegression,  RandomForest) where each Model parameters and weights inside the regular Pipeline is already registered to be saved into an external memory (SQLite database)**. In short, this module is a gateway to connect to the SQLite database to form stateful continual learning behavior specifically designed for sklearn models.
 
 - Benefits:
   - Saving model parameters and arguments are cheap without quickly accumulate as storage bloat as it was converted to binary (BLOB) inside the SQLite database and JSON for simpler parameter arguments.
   - Model parameters retrieval only requires user to only pass the X, y samples and the model used, as arguments to the save_to_database() function, no constant memory strings to remember load saved parameters and weights. This provides user flexibility allowing them to continuously train their single model on other samples without creating its own specific memory name strings for each saved Model parameters.
 
-### Architectural flow:
+## Architectural flow:
 <img width="800" height="500" alt="Alur PipelineAssembly Empat Langkah" src="https://github.com/user-attachments/assets/0d9e1f7e-6736-40f6-ace0-69b6d876863c" />
+
+
 ________________________________________________________________________________________________
 
-### Requirements:
- - Python *v3.11 - 3.14*,  - Scikit-learn *version >= 1.5*
- - Classification or regression samples.
+## Requirements
 
-- Supported scikit-learn models to use PipelineAssembly:
+### Environment & Data Requirements
 
-   A. Classification models:
-   - MLPClassifier,
-   - RandomForestClassifier,
-   - LogisticRegression,
-   - SGDClassifier
+| Requirement | Specification |
+| :--- | :--- |
+| **Python** | `v3.11 – 3.14` |
+| **Scikit-learn** | `>= 1.5` |
+| **Input Data** | Classification, regression, or anomaly detection samples |
 
-   B. Regression models:
-   - LinearRegression,
-   - Ridge,
-   - SGDRegressor,
-   - TransformedTargetRegressor with regressor Ridge model,
-   - TransformedTargetRegressor with regressor SGDRegressor models
+### Supported Scikit-learn Models
 
-   C. Anomaly detection model:
-   - IsolationForest
-     
-- > Scikit-learn models that aren't listed above are not supported to run PipelineAssembly (Future updates will guarantee).
+| Task Type | Supported Models |
+| :--- | :--- |
+| **Classification** | `MLPClassifier`, `RandomForestClassifier`, `LogisticRegression`, `SGDClassifier` |
+| **Regression** | `LinearRegression`, `Ridge`, `SGDRegressor`, `TransformedTargetRegressor` (with `Ridge` or `SGDRegressor`) |
+| **Anomaly Detection** | `IsolationForest` |
+
+> **Note:** Scikit-learn models not listed above are currently unsupported for `
+
 
 
 ### Quick usage:
