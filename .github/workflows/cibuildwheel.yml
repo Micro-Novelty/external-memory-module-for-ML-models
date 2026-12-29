@@ -575,16 +575,42 @@ jobs:
   publish-release:
     name: Publish GitHub Release
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build-rust-wheels, build-linux-x86_64, build-linux-aarch64, build-macos, build-windows, build-sdist]
+    timeout-minutes: 360
+    # Only needs cythonize, so a stuck or failed build can't block or skip it
+    needs: [cythonize]
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.cythonize.result == 'success' }}
     permissions:
       contents: write
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ github.ref_name }}
+      QUEUE_GRACE_MIN: '45' # how long to wait for jobs no runner has picked up
+      MAX_WAIT_MIN: '330'   # overall limit, including running jobs
     steps:
+      - name: Wait for build jobs
+        run: |
+          set -uo pipefail
+          start=$(date +%s)
+          : > missing.txt
+          while true; do
+            elapsed=$(( ($(date +%s) - start) / 60 ))
+            if jobs=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+                --jq '.jobs[] | select(.name | startswith("Build ")) | [.status, .conclusion // "none", .name] | @tsv'); then
+              running=$(awk -F'\t' '$1=="in_progress"' <<< "$jobs" | wc -l)
+              waiting=$(awk -F'\t' '$1!="in_progress" && $1!="completed" && $1!=""' <<< "$jobs" | wc -l)
+              echo "${elapsed}m: running=$running queued=$waiting"
+              awk -F'\t' '$2!="success" && $1!="" {print "- " $3}' <<< "$jobs" > missing.txt
+              if (( running == 0 && (waiting == 0 || elapsed >= QUEUE_GRACE_MIN) )); then break; fi
+            else
+              echo "Could not query jobs, retrying"
+            fi
+            if (( elapsed >= MAX_WAIT_MIN )); then break; fi
+            sleep 60
+          done
+          cat missing.txt
+
       - name: Download all wheel artifacts
         uses: actions/download-artifact@v4
         with:
@@ -594,7 +620,8 @@ jobs:
       - name: Download sdists
         uses: actions/download-artifact@v4
         with:
-          name: sdist
+          pattern: sdist
+          merge-multiple: true
           path: downloaded/sdist/
 
       - name: Gather wheels and sdists
@@ -610,6 +637,10 @@ jobs:
             cp "$whl" "$dest"
           done
           ls -lh release/
+          if [ -z "$(ls -A release)" ]; then
+            echo "::error::Nothing was built, not publishing"
+            exit 1
+          fi
 
       - name: Write release notes
         run: |
@@ -632,6 +663,13 @@ jobs:
           ### Changes
           _Add your notes here._
           EOF
+
+      - name: Note missing builds
+        run: |
+          if [ -s missing.txt ]; then
+            { echo; echo "> **Partial release.** These builds had not succeeded at publish time:"
+              echo; cat missing.txt; } >> notes.md
+          fi
 
       - name: Create or update release
         run: |
