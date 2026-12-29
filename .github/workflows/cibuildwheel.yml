@@ -5,11 +5,16 @@ on:
     branches: [main, master]
     paths:
       - '**/*.pyx' #.pyx
+      - 'src/**/*.py'
+      - 'build-configs/**'
+      - 'MANIFEST.in'
       - '**/*.rs'
       - '.github/workflows/cibuildwheel.yml' #ci
   pull_request:
     paths:
       - '**/*.pyx'
+      - 'src/**/*.py'
+      - 'MANIFEST.in'
       - '**/*.rs'
       - '**/Cargo.toml'
       - 'build-configs/pyproject.toml'
@@ -168,16 +173,16 @@ jobs:
     name: Build Linux wheels (x86_64)
     runs-on: ubuntu-latest
     timeout-minutes: 500
-    needs: [cythonize, build-rust-wheels]
+    needs: [cythonize]
     if: ${{ !cancelled() && needs.cythonize.result == 'success' }}
     env:
       CIBW_PLATFORM: linux
       CIBW_ARCHS: x86_64
       CIBW_BUILD: "cp310-* cp311-* cp312-*"
       CIBW_BUILD_FRONTEND: "build[uv]"
-      CIBW_CONTAINER_ENGINE: "docker; create_args: -v /tmp/rust-wheels:/host/rust-wheels:ro"
-      CIBW_ENVIRONMENT: >
-        RUST_WHEEL_DIR=/host/rust-wheels
+      CIBW_ENVIRONMENT_LINUX: >
+        PATH="$HOME/.cargo/bin:$PATH"
+        RUSTFLAGS="-C target-feature=-crt-static"
       CIBW_BEFORE_ALL_LINUX: |
         set -euo pipefail
         echo "Detecting package manager..."
@@ -187,7 +192,7 @@ jobs:
           yum install -y openblas-devel blas-devel lapack-devel || true
         elif command -v apk >/dev/null 2>&1; then
           echo "apk detected — installing musllinux deps"
-          apk add --no-cache openblas-dev lapack-dev build-base gfortran || true
+          apk add --no-cache openblas-dev lapack-dev build-base gfortran curl || true
         elif command -v apt-get >/dev/null 2>&1; then
           echo "apt-get detected — installing ubuntu/debian deps"
           apt-get update && apt-get install -y libopenblas-dev liblapack-dev build-essential gfortran || true
@@ -196,18 +201,13 @@ jobs:
         fi
         echo "Installing Python-level deps..."
         pip install numpy scikit-learn psutil aiohttp pandas || true
-        if [ -d "${RUST_WHEEL_DIR:-/host/rust-wheels}" ] && ls "${RUST_WHEEL_DIR}"/*.whl >/dev/null 2>&1; then
-          pip install "${RUST_WHEEL_DIR}"/*.whl || true
-        else
-          echo "No rust wheels found in ${RUST_WHEEL_DIR:-/host/rust-wheels}"
-        fi
-      CIBW_BEFORE_BUILD: >
-        pip install "${RUST_WHEEL_DIR:-/host/rust-wheels}"/*.whl || true
+        echo "Installing Rust..."
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
       CIBW_MANYLINUX_X86_64_IMAGE: "quay.io/pypa/manylinux_2_28_x86_64"
       CIBW_REPAIR_WHEEL_COMMAND_LINUX: >
         auditwheel repair -w {dest_dir} {wheel} --only-plat
       CIBW_TEST_COMMAND: >
-        python -c "import sys; print('✓ Python', sys.version, 'OK')"
+        python -c "from AbstractIntegratedModule import PipelineAssembly; import AbstractIntegratedModule.abstract_weights_core, AbstractOptimizedModules; print('OK')"
 
     steps:
       - uses: actions/checkout@v4
@@ -218,23 +218,11 @@ jobs:
           name: cython-c-files
           path: src/
 
-      - name: Download Rust wheels (Linux x86_64)
-        uses: actions/download-artifact@v4
-        with:
-          name: rust-wheels-ubuntu-latest
-          path: /tmp/rust-wheels
-
       - name: Copy build-configs/pyproject.toml to root
         run: |
           echo "Using build-configs/pyproject.toml as pyproject.toml"
           cp build-configs/pyproject.toml pyproject.toml
           cp build-configs/setup.py setup.py
-
-      - name: Debug rust-wheels on runner
-        run: |
-          echo "Contents of /tmp/rust-wheels on runner:"
-          ls -la /tmp/rust-wheels || true
-          echo "This directory is bind-mounted into the build container at /host/rust-wheels"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
@@ -269,15 +257,15 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 500
     if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.cythonize.result == 'success' }}
-    needs: [cythonize, build-rust-wheels]
+    needs: [cythonize]
     env:
       CIBW_PLATFORM: linux
       CIBW_ARCHS: aarch64
       CIBW_BUILD: "cp310-* cp311-* cp312-*"
       CIBW_BUILD_FRONTEND: "build[uv]"
-      CIBW_CONTAINER_ENGINE: "docker; create_args: -v /tmp/rust-wheels:/host/rust-wheels:ro"
-      CIBW_ENVIRONMENT: >
-        RUST_WHEEL_DIR=/host/rust-wheels
+      CIBW_ENVIRONMENT_LINUX: >
+        PATH="$HOME/.cargo/bin:$PATH"
+        RUSTFLAGS="-C target-feature=-crt-static"
       CIBW_BEFORE_ALL_LINUX: |
         set -euo pipefail
         echo "Detecting package manager..."
@@ -287,7 +275,7 @@ jobs:
           yum install -y openblas-devel blas-devel lapack-devel || true
         elif command -v apk >/dev/null 2>&1; then
           echo "apk detected — installing musllinux deps"
-          apk add --no-cache openblas-dev lapack-dev build-base gfortran || true
+          apk add --no-cache openblas-dev lapack-dev build-base gfortran curl || true
         elif command -v apt-get >/dev/null 2>&1; then
           echo "apt-get detected — installing ubuntu/debian deps"
           apt-get update && apt-get install -y libopenblas-dev liblapack-dev build-essential gfortran || true
@@ -296,18 +284,13 @@ jobs:
         fi
         echo "Installing Python-level deps..."
         pip install numpy scikit-learn psutil aiohttp pandas || true
-        if [ -d "${RUST_WHEEL_DIR:-/host/rust-wheels}" ] && ls "${RUST_WHEEL_DIR}"/*.whl >/dev/null 2>&1; then
-          pip install "${RUST_WHEEL_DIR}"/*.whl || true
-        else
-          echo "No rust wheels found in ${RUST_WHEEL_DIR:-/host/rust-wheels}"
-        fi
-      CIBW_BEFORE_BUILD: >
-        pip install "${RUST_WHEEL_DIR:-/host/rust-wheels}"/*.whl || true
+        echo "Installing Rust..."
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
       CIBW_MANYLINUX_AARCH64_IMAGE: "quay.io/pypa/manylinux_2_28_aarch64"
       CIBW_REPAIR_WHEEL_COMMAND_LINUX: >
         auditwheel repair -w {dest_dir} {wheel}
       CIBW_TEST_COMMAND: >
-        python -c "import sys; print('✓ Python', sys.version, 'OK')"
+        python -c "from AbstractIntegratedModule import PipelineAssembly; import AbstractIntegratedModule.abstract_weights_core, AbstractOptimizedModules; print('OK')"
 
     steps:
       - uses: actions/checkout@v4
@@ -318,23 +301,11 @@ jobs:
           name: cython-c-files
           path: src/
 
-      - name: Download Rust wheels (Linux aarch64)
-        uses: actions/download-artifact@v4
-        with:
-          name: rust-wheels-ubuntu-24.04-arm
-          path: /tmp/rust-wheels
-
       - name: Copy build-configs/pyproject.toml to root
         run: |
           echo "Using build-configs/pyproject.toml as pyproject.toml"
           cp build-configs/pyproject.toml pyproject.toml
           cp build-configs/setup.py setup.py
-
-      - name: Debug rust-wheels on runner
-        run: |
-          echo "Contents of /tmp/rust-wheels on runner:"
-          ls -la /tmp/rust-wheels || true
-          echo "This directory is bind-mounted into the build container at /host/rust-wheels"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
@@ -367,7 +338,7 @@ jobs:
     name: Build macOS wheels (x86_64 + arm64)
     runs-on: macos-15
     timeout-minutes: 30
-    needs: [cythonize, build-rust-wheels]
+    needs: [cythonize]
     if: ${{ !cancelled() && needs.cythonize.result == 'success' }}
     env:
       CIBW_PLATFORM: macos
@@ -375,11 +346,10 @@ jobs:
       CIBW_BUILD: "cp310-* cp311-* cp312-*"
       CIBW_BUILD_FRONTEND: "build[uv]"
       CIBW_BEFORE_ALL_MACOS: >
+        rustup target add x86_64-apple-darwin aarch64-apple-darwin &&
         pip install numpy scikit-learn psutil aiohttp pandas
-      CIBW_BEFORE_BUILD: >
-        pip install /tmp/rust-wheels/*.whl || true
       CIBW_TEST_COMMAND: >
-        python -c "import sys; print('✓ Python', sys.version, 'OK')"
+        python -c "from AbstractIntegratedModule import PipelineAssembly; import AbstractIntegratedModule.abstract_weights_core, AbstractOptimizedModules; print('OK')"
       CIBW_TEST_SKIP: "*-macosx_x86_64"
 
     steps:
@@ -390,12 +360,6 @@ jobs:
         with:
           name: cython-c-files
           path: src/
-
-      - name: Download Rust wheels (macOS)
-        uses: actions/download-artifact@v4
-        with:
-          name: rust-wheels-macos-15
-          path: /tmp/rust-wheels
 
       - name: Copy build-configs/pyproject.toml to root
         run: |
@@ -434,7 +398,7 @@ jobs:
     name: Build Windows wheels (AMD64)
     runs-on: windows-latest
     timeout-minutes: 30
-    needs: [cythonize, build-rust-wheels]
+    needs: [cythonize]
     if: ${{ !cancelled() && needs.cythonize.result == 'success' }}
     env:
       CIBW_PLATFORM: windows
@@ -443,10 +407,8 @@ jobs:
       CIBW_BUILD_FRONTEND: "build[uv]"
       CIBW_BEFORE_ALL_WINDOWS: >
         pip install numpy scikit-learn psutil aiohttp pandas
-      CIBW_BEFORE_BUILD: >
-        python -c "import glob, subprocess, sys; wheels = glob.glob('rust-wheels/*.whl'); subprocess.run([sys.executable, '-m', 'pip', 'install', *wheels]) if wheels else print('No rust wheels found in rust-wheels/')"
       CIBW_TEST_COMMAND: >
-        python -c "import sys; print('OK Python', sys.version, 'OK')"
+        python -c "from AbstractIntegratedModule import PipelineAssembly; import AbstractIntegratedModule.abstract_weights_core, AbstractOptimizedModules; print('OK')"
 
     steps:
       - uses: actions/checkout@v4
@@ -456,12 +418,6 @@ jobs:
         with:
           name: cython-c-files
           path: src/
-
-      - name: Download Rust wheels (Windows)
-        uses: actions/download-artifact@v4
-        with:
-          name: rust-wheels-windows-latest
-          path: rust-wheels
 
       - name: Copy build-configs/pyproject.toml to root
         shell: bash
