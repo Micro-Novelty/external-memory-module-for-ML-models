@@ -3,7 +3,6 @@ name: Build wheels (cibuildwheel) for Linux, macOS and Windows # build wheels
 on:
   push:
     branches: [main, master]
-    tags: ['v*'] # publishes a GitHub release
     paths:
       - '**/*.pyx' #.pyx
       - 'src/**/*.py'
@@ -21,6 +20,11 @@ on:
       - 'build-configs/pyproject.toml'
       - 'build-configs/setup.py'
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to publish (e.g. v1.0.0). Leave blank to only build.'
+        required: false
+        type: string
 
 jobs:
   # ─────────────────────────────────────────────
@@ -569,7 +573,7 @@ jobs:
           retention-days: 30
 
   # ─────────────────────────────────────────────
-  # JOB 6: Publish a GitHub Release (v* tags only)
+  # JOB 6: Publish a GitHub Release (manual runs only)
   # Runs only if every build job succeeded
   # ─────────────────────────────────────────────
   publish-release:
@@ -578,14 +582,14 @@ jobs:
     timeout-minutes: 360
     # Only needs cythonize, so a stuck or failed build can't block or skip it
     needs: [cythonize]
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.cythonize.result == 'success' }}
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && needs.cythonize.result == 'success' }}
     permissions:
       contents: write
       actions: read
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ inputs.release_tag }}
       QUEUE_GRACE_MIN: '45' # how long to wait for jobs no runner has picked up
       MAX_WAIT_MIN: '330'   # overall limit, including running jobs
     steps:
@@ -679,5 +683,5 @@ jobs:
             gh release upload "$TAG" release/* --clobber
           else
             gh release create "$TAG" release/* \
-              --verify-tag --title "$TAG" --notes-file notes.md
+              --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
           fi
