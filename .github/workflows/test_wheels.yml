@@ -147,7 +147,7 @@ jobs:
             INSTALL_CMD="${INSTALL_EXTRA}${PYBIN} -m pip install --upgrade pip --quiet \
               && ${PYBIN} -m pip install ./${FILENAME} \
               && ${PYBIN} -m pip install ${TEST_DEPS} --quiet \
-              && ${PYBIN} abstract_test.py"
+              && ${PYBIN} tests/abstract_test.py"
 
             if docker run --rm \
                 --platform "$DOCKER_PLATFORM" \
@@ -269,7 +269,7 @@ jobs:
             "$VPY" -m pip install "./$FILENAME"
             "$VPY" -m pip install $TEST_DEPS --quiet
 
-            if "$VPY" abstract_test.py; then
+            if "$VPY" tests/abstract_test.py; then
               echo "✅ PASSED: $FILENAME"
               TESTED=$((TESTED + 1))
             else
@@ -349,7 +349,7 @@ jobs:
             # Installing a local .tar.gz always builds the package from source
             if "$VPY" -m pip install "./$FILENAME" \
                 && "$VPY" -m pip install $TEST_DEPS --quiet \
-                && "$VPY" abstract_test.py; then
+                && "$VPY" tests/abstract_test.py; then
               echo "✅ PASSED: $FILENAME"
               TESTED=$((TESTED + 1))
             else
