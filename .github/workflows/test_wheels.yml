@@ -38,15 +38,16 @@ jobs:
           TAG=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
+          # No slicing: a cap would silently drop platforms
           WHEELS=$(
             echo "$RELEASE_JSON" \
-            | jq -c '[.assets[] | select(.name | endswith(".whl")) | .browser_download_url] | .[0:10]'
+            | jq -c '[.assets[] | select(.name | endswith(".whl")) | .browser_download_url]'
           )
           echo "wheel_urls=$WHEELS" >> "$GITHUB_OUTPUT"
 
           SDISTS=$(
             echo "$RELEASE_JSON" \
-            | jq -c '[.assets[] | select(.name | endswith(".tar.gz")) | .browser_download_url] | .[0:5]'
+            | jq -c '[.assets[] | select(.name | endswith(".tar.gz")) | .browser_download_url]'
           )
           echo "sdist_urls=$SDISTS" >> "$GITHUB_OUTPUT"
 
@@ -167,8 +168,10 @@ jobs:
           echo ""
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo "Linux $WHEEL_ARCH — tested: $TESTED | failed: $FAILED"
-          [[ $TESTED -gt 0 ]]  || { echo "❌ No wheels were found or tested!"; exit 1; }
-          [[ $FAILED -eq 0 ]]  || exit 1
+          if [[ $TESTED -eq 0 && $FAILED -eq 0 ]]; then
+            echo "::warning::No Linux $WHEEL_ARCH wheels in this release, nothing to test"
+          fi
+          [[ $FAILED -eq 0 ]] || exit 1
 
   # ───────────────────────────────────────────────
   # Step 2b: macOS — native runners per arch
@@ -265,11 +268,11 @@ jobs:
             "$PYBIN" -m venv "$VENV"
             VPY="$VENV/bin/python"
 
-            "$VPY" -m pip install --upgrade pip --quiet
-            "$VPY" -m pip install "./$FILENAME"
-            "$VPY" -m pip install $TEST_DEPS --quiet
-
-            if "$VPY" tests/abstract_test.py; then
+            # Chained, so one bad wheel doesn't stop the remaining tests
+            if "$VPY" -m pip install --upgrade pip --quiet \
+                && "$VPY" -m pip install "./$FILENAME" \
+                && "$VPY" -m pip install $TEST_DEPS --quiet \
+                && "$VPY" tests/abstract_test.py; then
               echo "✅ PASSED: $FILENAME"
               TESTED=$((TESTED + 1))
             else
@@ -283,8 +286,10 @@ jobs:
           echo ""
           echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
           echo "macOS $ARCH — tested: $TESTED | failed: $FAILED"
-          [[ $TESTED -gt 0 ]]  || { echo "❌ No wheels were found or tested!"; exit 1; }
-          [[ $FAILED -eq 0 ]]  || exit 1
+          if [[ $TESTED -eq 0 && $FAILED -eq 0 ]]; then
+            echo "::warning::No macOS $ARCH wheels in this release, nothing to test"
+          fi
+          [[ $FAILED -eq 0 ]] || exit 1
 
   # ───────────────────────────────────────────────
   # Step 2c: Source tarball (sdist) — skips wheels
@@ -367,16 +372,17 @@ jobs:
           [[ $FAILED -eq 0 ]]  || exit 1
 
   # ───────────────────────────────────────────────
-  # Gate — requires Linux, macOS and sdist to pass
+  # Gate — whatever was tested must pass
   # ───────────────────────────────────────────────
   all-passed:
     name: All wheel tests passed
-    needs: [test-linux, test-macos, test-sdist]
+    needs: [get-release, test-linux, test-macos, test-sdist]
     runs-on: ubuntu-latest
     if: always()
     steps:
       - name: Check results
         run: |
+          FETCH="${{ needs.get-release.result }}"
           LINUX="${{ needs.test-linux.result }}"
           MACOS="${{ needs.test-macos.result }}"
           SDIST="${{ needs.test-sdist.result }}"
@@ -384,13 +390,19 @@ jobs:
           echo "macOS jobs : $MACOS"
           echo "sdist jobs : $SDIST"
 
-          if [[ "$LINUX" != "success" || "$MACOS" != "success" ]]; then
-            echo "❌ One or more wheel tests FAILED."
+          if [[ "$FETCH" != "success" ]]; then
+            echo "❌ Could not read the latest release."
             exit 1
           fi
-          # sdist may be legitimately skipped if the release has no tarball
-          if [[ "$SDIST" != "success" && "$SDIST" != "skipped" ]]; then
-            echo "❌ Tarball tests FAILED."
+          # "skipped" means the release has no files of that type
+          for RESULT in "$LINUX" "$MACOS" "$SDIST"; do
+            if [[ "$RESULT" != "success" && "$RESULT" != "skipped" ]]; then
+              echo "❌ One or more tests FAILED."
+              exit 1
+            fi
+          done
+          if [[ "$LINUX$MACOS$SDIST" == "skippedskippedskipped" ]]; then
+            echo "❌ The release has nothing to test."
             exit 1
           fi
           echo "✅ All tests passed."
