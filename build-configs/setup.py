@@ -4,7 +4,6 @@ from Cython.Build import cythonize
 import numpy
 import os
 
-pyx_path = os.path.join("src", "AbstractIntegratedModule.pyx")
 optimized_pyx_path = os.path.join("src", "AbstractOptimizedModules.pyx")
 
 _compile_args = [
@@ -24,14 +23,6 @@ _cython_directives = {
 
 extensions = [
     Extension(
-        "AbstractIntegratedModule",
-        [pyx_path],
-        include_dirs=[numpy.get_include()],
-        extra_compile_args=_compile_args,
-        extra_link_args=["-O2"],
-        libraries=[],
-    ),
-    Extension(
         "AbstractOptimizedModules",
         [optimized_pyx_path],
         include_dirs=[numpy.get_include()],
@@ -45,6 +36,9 @@ setup(
     author="Micro-Novelty",
     author_email="hernikpuspita5@gmail.com",
     license="MIT",
+    packages=["AbstractIntegratedModule"],
+    package_dir={"AbstractIntegratedModule": "src"},
+    exclude_package_data={"": ["*.pyx", "*.pxd", "*.c"]},
     ext_modules=cythonize(
         extensions,
         compiler_directives=_cython_directives,
@@ -52,12 +46,11 @@ setup(
     ),
     rust_extensions=[
         RustExtension(
-            "AbstractIntegratedModule.rust_optimization_",
+            "AbstractIntegratedModule.abstract_weights_core",
             path="rust_optimization_/Cargo.toml",
             binding=Binding.PyO3,   # use enum instead of string — safer across versions
             optional=True,
             debug=False,            # always release mode, never debug symbols in wheels
-            features=["extension-module"],  # explicit PyO3 feature flag
         ),
     ],
     python_requires=">=3.10",   # dropped 3.9 support based on wheel targets
