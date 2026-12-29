@@ -66,6 +66,8 @@ ________________________________________________________________________________
 | **Wheel (`.whl`)** | Windows 64-bit | 3.10, 3.11, 3.12 | Precompiled binary |
 | **Source Tarball (`.tar.gz`)** | Cross-platform / Broad architectures | Up to 3.14 | Broad compatibility across environments |
 
+- Supports Linux, Windows and macOS platform.
+
 
    
 __________________________________________________________________________________________________
