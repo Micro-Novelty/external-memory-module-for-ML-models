@@ -1,9 +1,5 @@
-include README.md
-include LICENSE
-include Changelog.md
-recursive-include src *.pyx *.pxd
-recursive-include rust_optimization_ *.rs *.toml
-exclude *.py
-global-exclude *.py
-global-exclude __pycache__
-global-exclude *.pyc
+include README.md LICENSE Changelog.md
+recursive-include src *.py *.pyx *.pxd
+recursive-include rust_optimization_ *.rs *.toml *.lock *.md
+prune rust_optimization_/target
+global-exclude __pycache__ *.py[cod]
