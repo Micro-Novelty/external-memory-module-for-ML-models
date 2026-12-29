@@ -23,7 +23,8 @@ AbstractIntegratedModule or short as *AIM* is Python library that **provides an 
 > [!IMPORTANT]
 > This framework does not provide a standalone, new novel Deep-learning algorithms for a near-perfect continual learning behavior model, it is a Python framework that utilized SQlite database as a way to save memory and provide an instruction to build a stateful continual learning like memory management for Machine learning model.
 > The provided capability of continual learning does not provides the Model with "greater accuracy" than baseline Models, this framework is intented to provide consistent prediction performance for Machine learning Models using external memory (SQlite database) across different tasks while continuously training using the provided samples.
->
+> The library provide 2 main modules: **PipelineAssembly** and **IntegratedPipeline (Experimental DL framework)**.
+> For users who have used AbstractIntegratedModule library to use IntegratedPipeline in version <= 1.4.7. consider upgrade :  *pip install AbstractIntegratedModule[full]* to use newer version of IntegratedPipeline.
 > NOTE:
 > 
 > The framework provides 2 main modules, PipelineAssembly for creating external memory for scikit-learn models, and IntegratedPipeline for regular built-in models inside the framework that is already augmented with external database (see intro below).
@@ -52,6 +53,10 @@ ________________________________________________________________________________
   python -m pip install AbstractIntegratedModule
   python3 -m pip install AbstractIntegratedModule
   ```
+- Installation if you want to use IntegratedPipeline:
+  - ```bash
+    pip install AbstractIntegratedModule[full]
+    ```
 
 ### Github Link (for Visiting and cloning)
 > - https://github.com/Micro-Novelty/IntegratedPipeline-Specialized-Non-LLM-AI-Agent-Framework
@@ -75,14 +80,7 @@ ________________________________________________________________________________
        - macOS with aarch64 and x86_64 architecture. (v. 10.9+)
        - All of this Wheels provided in the Repository Only Provides Wheels for python with version 3.10 3.11 and 3.12.
        - This setup will automatically download the correct wheel Based on your python/pip version and OS / hardware architecture setup.
-
-- For specific module in Rust for handling and loading Weights and Parsing JSON values with reduced memory lookup overhead.
- - Consider using this Optimization library by using:
-    - ```bash
-      pip install abstract-weights-core
-      ```
-    - Note: This Optimization would help AbstractIntegratedModule IntegratedPipeline module with faster JSON parsing and much more flexible database handling handled efficiently using Rust programming language.
-
+       - To ensure that package is safe as credibility (without additional suspicious download), see release : [releases](https://github.com/Micro-Novelty/abstract-modules/releases).
 
    
 __________________________________________________________________________________________________
@@ -338,10 +336,10 @@ ________________________________________________________________________________
 
 ### Source code
 - Note: The source code is provided in the repository *src* folder.
-- [=] Full Monolithic extensively-documented source code (12K+ Lines): [AbstractIntegratedModule.py](src/AbstractIntegratedModule.py)
-- [=] Separated Modules of AbstractIntegratedModule With proper Documentation: [separated_module](separated_module) (Note: it may be outdated).
-- [=] up-to-date Source code: [AbstractIntegratedModule.pyx](src/AbstractIntegratedModule.pyx) and [AbstractOptimizedModules.pyx](src/AbstractOptimizedModules.pyx) files for independent compilation or direct compiling on real ARM64 device or if you want to see the up-to-date, undocumented version of AbstractIntegratedModule library.
-- [lib.rs](rust_optimization_setups/lib.rs) that contains Rust optimization for Models weight handling for IntegratedPipeline.
+- PipelineAssembly source code : [Pipeline_assembly](src/pipeline_assembly.py)
+- IntegratedPipeline source code : [IntegratedPipeline](src/integrated.py)
+- __init__ : [init](src/init.py)
+- [lib.rs](rust_optimization_setups/lib.rs) that contains Rust optimization for ModelStorage handling for IntegratedPipeline.
 > - [~] Note:
 >   - The source code is open and Free to anyone who:
 >   - Use it: Run the software for any personal, academic, or commercial purpose.
