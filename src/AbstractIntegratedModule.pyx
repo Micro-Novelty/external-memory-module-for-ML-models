@@ -175,7 +175,45 @@ class MetricAdvice:
         out += [f"  WARN - {w}" for w in self.warnings]
         return "\n".join(out)
         
- 
+def fix_serialized_string(raw_db_value):
+    if not raw_db_value:
+        return None
+        
+  
+    if isinstance(raw_db_value, (tuple, list)):
+        raw_db_value = raw_db_value[0]
+        
+    # If it's a string representation of the dataclass, parse out the values manually
+    if isinstance(raw_db_value, str) and raw_db_value.startswith("NormalizationConfig"):
+        # Use regex to extract the lists and strings from the text representation
+        try:
+            # Extract feature_cols
+            feature_cols = ast.literal_eval(re.search(r"feature_cols=(\[.*?\])", raw_db_value).group(1))
+            # Extract target_col_name
+            target_col_name = re.search(r"target_col_name=['\"](.*?)['\"]", raw_db_value).group(1)
+            # Extract mean numbers
+            mean_str = re.search(r"mean=array\(\[(.*?)\]\)", raw_db_value).group(1)
+            mean = [float(x) for x in mean_str.replace(',', ' ').split()]
+            # Extract std numbers
+            std_str = re.search(r"std=array\(\[(.*?)\]\)", raw_db_value).group(1)
+            std = [float(x) for x in std_str.replace(',', ' ').split()]
+            
+            # Reconstruct the perfect dictionary the compiled class needs
+            clean_dict = {
+                "feature_cols": feature_cols,
+                "target_col_name": target_col_name,
+                "mean": mean,
+                "std": std
+            }
+            # Return it as a clean JSON string
+            return json.dumps(clean_dict)
+        except Exception:
+            return raw_db_value
+
+    return raw_db_value
+
+
+
 class PipelineAssembly:
     """
     Saves fitted scikit-learn pipelines ("memories") in one SQLite file and loads them back by recognising the data.
@@ -11639,7 +11677,7 @@ class ModelStorage:
         c = conn.cursor()
 
         buf = io.BytesIO()
-        np.savez_compressed(buf,
+        arrays = dict(
             token_embedding = tf.token_embedding,
             pos_embedding   = tf.pos_embedding,
             W_q             = tf.W_q,
@@ -11660,6 +11698,8 @@ class ModelStorage:
             output          = tf.output,
             output_bias     = tf.output_bias
         )
+        # None would be stored as a pickled object array, so leave it out
+        np.savez_compressed(buf, **{k: v for k, v in arrays.items() if v is not None})
         binary_data = buf.getvalue()
         if _RUST_MODULE_AVAILABLE:
             try:
@@ -11712,7 +11752,7 @@ class ModelStorage:
                     binary = wc.load_transformer_weights(self.db_path, memory_name) 
 
                     buf = io.BytesIO(bytes(binary))
-                    data = np.load(buf, allow_pickle=True)
+                    data = np.load(buf, allow_pickle=False)
 
                     print('[+] Transformer weights data loaded using Rust module!')
 
@@ -11731,7 +11771,7 @@ class ModelStorage:
                         return False, None
 
                     buf = io.BytesIO(bytes(row[0]))
-                    data = np.load(buf, allow_pickle=True)
+                    data = np.load(buf, allow_pickle=False)
 
             else:
                 c.execute("""
@@ -11745,8 +11785,19 @@ class ModelStorage:
                     return False, None
 
                 buf = io.BytesIO(bytes(row[0]))
-                data = np.load(buf, allow_pickle=True)
-
+                data = np.load(buf, allow_pickle=False)
+                
+            arrays = {'proj': None, 'proj_bias': None}
+            for key in data.files:
+                try:
+                    arrays[key] = data[key]
+                except ValueError:
+                    # older saves stored an absent projection as a pickled None;
+                    # treat it as None without ever unpickling it
+                    if key not in ('proj', 'proj_bias'):
+                        raise
+                        
+            data = arrays
             t = self.pipeline.model2
             if data['W_q'] is not None and len(data['W_q']) > 0:
                 t.token_embedding = data['token_embedding']
@@ -12127,21 +12178,6 @@ class ModelStorage:
 
         return model_id
     
-    def load_model_binary(self, memory_name):
-        conn = sqlite3.connect(self.db_path)
-        c = conn.cursor()
-        
-        c.execute("""
-            SELECT model_binary FROM model_storage 
-            WHERE memory_name = ? AND is_active = 1
-        """, (memory_name,))
-        
-        result = c.fetchone()
-        conn.close()
-        
-        if result:
-            return joblib.load(result[0])
-        return None
     
     def save_complete_pipeline(self, pipeline_name, pipeline_dict):
         conn = sqlite3.connect(self.db_path)
