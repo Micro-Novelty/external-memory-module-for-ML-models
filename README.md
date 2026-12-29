@@ -259,14 +259,14 @@ Always test `model is None`. `build_pipeline(None)` does not raise; it returns a
 | `LogisticRegressionCV cannot be stored` | No single `C` | Fit `LogisticRegression` with the chosen `C` |
 | `has no 'params' column` | The database has an older or different table layout | Point `init_db` at a new file |
 
-A relative database path is resolved from the folder of the module file, not your working directory. Check it with `pa.get_database_path("memories.db")`.
+A relative database path is created in Documents/PipelineAssembly/ by default, not next to the module or in your working directory. Change this with db_dir= or the MODEL_MEMORY_DIR environment variable, or pass an absolute path. Check it with `pa.get_database_path("memories.db")`.
 
 ### Errors in `save_model`
 
 | Message contains | Cause | Fix |
 |---|---|---|
 | `Path to database is missing` | `init_db` not called | Call `init_db` first |
-| `Imputer or scaler might be None` | Actually means `model` is `None`. Often caused by `save_model(X, y, pipe)`, where `X` is read as `conn` | Use `save_model(X=X, Y=y, model=pipe)` |
+| `Imputer or scaler might be None` | Actually means `model` is `None`. Often caused by `save_model(X, y, pipe)`, where `X` is read as `conn` | Use `save_model(conn=conn, X=X, Y=y, model=pipe)` |
 | `Some samples are None` | `X` or `Y` is missing | Pass both (`Y` is optional for anomaly models) |
 | `store the imputer and scaler` | A bare model was passed | Pass a fitted pipeline from `new_pipeline` |
 | `steps this memory cannot store` | Extra pipeline step, such as PCA | Keep imputer, scaler or one `ColumnTransformer`, then the model |
