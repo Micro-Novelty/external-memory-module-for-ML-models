@@ -65,9 +65,9 @@ ________________________________________________________________________________
 > - https://github.com/Micro-Novelty/IntegratedPipeline-Specialized-Non-LLM-AI-Agent-Framework
 
 - The library published in PyPi includes precompiled binaries (Python wheels) for:
- - aarch64 manylinux_2_17+ architecture -> Python version 3.10, 3.11 only.
- - aarch64 musllinux_1.2+ architecture -> Python version 3.10, 3.11 only.
- - Windows 64 bit architecture (Python 3.10, 3.11, 3.12.
+ - aarch64 manylinux_2_17+ architecture -> Python version 3.10, 3.11, 3.12, 3.13 only.
+ - aarch64 musllinux_1.2+ architecture -> Python version 3.10, 3.11, 3.12, 3.13 only.
+ - Windows 64 bit architecture (Python 3.10, 3.11, 3.12)
  - single tarball file for broad compatibilty accross different Architectures and versions compatible up to Python version 3.14.
  - Note:
    - For Linux x86-64 and Mac-OS Python Wheels can be downloaded using pip steps below.
