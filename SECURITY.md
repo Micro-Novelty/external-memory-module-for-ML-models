@@ -150,6 +150,41 @@ Configure the agent with `secret_key=None` and send an authentication message wi
 **Impact**
 An allowed host can pass authentication without a secret, or a network observer can capture it. By default only `127.0.0.1` is allowed (line 26650), which limits exposure unless the list is extended.
 
+## Vuln 7 report: Unsafe pickle loading of Transformer weights
+
+**CWE:** CWE-502. **Severity:** High. The reporter proposed CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H (7.8).
+
+**Summary**
+
+Loading a model memory from an untrusted SQLite `.db` file can run arbitrary code. `ModelStorage.load_transformer_weights` reads the stored weights with `allow_pickle=True` and does not verify a signature. No signing key or non-default setting is needed to exploit it.
+
+**Details**
+
+- Weights are read from the `weight_storage` table, either directly through SQLite or through the Rust `wc.load_transformer_weights` wrapper (line 11570).
+- All three loading paths call `np.load(..., allow_pickle=True)` (lines 11573, 11592 and 11606).
+- The bytes are not checked with the HMAC verification used for other model blobs.
+- An `.npz` entry with object dtype is unpickled as soon as it is accessed, for example `data['W_q']`.
+- A later validation error does not undo the code that has already run.
+- The path is reached through `load_weights` (line 11686), which the pipeline calls when fitting or loading a model memory (lines 19459 and 19751).
+- The repository’s `.py` file has carried these calls since the 1 November 2026 upload (commit `c853f81`). The reporter describes this as a regression of the fix for CVE-2026-97386.
+- The reporter also lists `src/AbstractIntegratedModule.pyx` and `separated_module/model_storage.py` as affected.
+
+**Reproduction**
+
+Use a disposable environment and a harmless marker payload.
+
+1. Create a model-memory database containing the `weight_storage` table.
+2. Build an `.npz` archive whose `W_q` entry is an object array. Give the object a `__reduce__` method that only sets a marker variable.
+3. Insert the archive as an active row with `model_type = 'transformer'`.
+4. Call `load_transformer_weights` for that memory name.
+5. Check the marker. On the affected code it is set, which shows that the payload ran.
+
+This was reproduced on the reviewed `.py` file by calling the method directly, without the Rust module or a full pipeline run.
+
+**Impact**
+
+An attacker who gets a user to open or train against a crafted `.db` file can run code with the permissions of the Python process. That can expose data and credentials, alter models and files, or stop the service. Shared, downloaded or imported model memories are the likely delivery route.
+
 
 
 ### Users Impacted before:
@@ -158,7 +193,7 @@ An allowed host can pass authentication without a secret, or a network observer 
 - All users who have used The official release:
    - v0.5.0 -> v0.8.1
 - All users who used the Stable release:
-  - v0.8.1 -> v1.4.3
+  - v0.8.1 -> v1.4.6
   
 ## Patches:
 ### Fixed vulnerabilities in 0.8.2+:
@@ -170,7 +205,7 @@ since local P2P testing requires it
 - -> self-signed certificate now provides both server and client during P2P if users dont manually provide their CERT and key file or SSL contexts.
 - -> used json.loads with utf-8 encoding for better security.
 
-### Fixed vulnerabilities in >= v1.4.4:
+### Fixed vulnerabilities in >= v1.4.4 and v1.4.6:
 - Any wrong token from a new peer was accepted and auto-trusted (the reported bug).
 - {"token": null} got FULL trust when no token was configured.
 - Cached peers skipped the token check.
@@ -180,12 +215,14 @@ since local P2P testing requires it
 - The main server never applied TLS, despite logging that it was enabled.
 - Peers could read other memories from your database or overwrite your node's peer_trust.
 - The fallback agent accepted training data (X, y) from peers, and let a less confident peer override your local answer.
+- Loaded with `allow_pickle=False` in all three paths of load_transformer_weights().
+- saving `None` weights in save_transformer_weights() is removed, which NumPy stores as pickled object arrays.
 
 
 ### [CREDITS]:
 [=] Vulnerabiliy Reporters:
 - DU Hongfei
 - nicholaswilliamsons09
-
+- CVE-Hunter-Leo
 
 
