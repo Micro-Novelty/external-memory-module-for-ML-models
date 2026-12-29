@@ -61,29 +61,15 @@ ________________________________________________________________________________
     pip install AbstractIntegratedModule[full]
     ```
 
-### Github Link (for Visiting and cloning)
-> - https://github.com/Micro-Novelty/IntegratedPipeline-Specialized-Non-LLM-AI-Agent-Framework
+- The library published on PyPI includes precompiled binaries (Python wheels) and a source distribution:
 
-- The library published in PyPi includes precompiled binaries (Python wheels) for:
- - aarch64 manylinux_2_17+ architecture -> Python version 3.10, 3.11, 3.12, 3.13 only.
- - aarch64 musllinux_1.2+ architecture -> Python version 3.10, 3.11, 3.12, 3.13 only.
- - Windows 64 bit architecture (Python 3.10, 3.11, 3.12)
- - single tarball file for broad compatibilty accross different Architectures and versions compatible up to Python version 3.14.
- - Note:
-   - For Linux x86-64 and Mac-OS Python Wheels can be downloaded using pip steps below.
- ____________________________________________________________________________________________________
-- Library installation if you don't have aarch64 setup, you can download the correct wheel for your setup in this repository or by using pip:
-  - ✨ use pip for downloading the correct wheels for your setup:
-     - ```bash
-       pip install abstractintegratedmodule --extra-index-url https://Micro-Novelty.github.io/abstract-modules/whl/ --break-system-packages
-       # ensures proper installation by bypassing pip strict external download setup. 
-       ```
-       - Note: Using the above installation --extra-index method provides Python Wheels for:
-       - x86_64 and aarch64 with manylinux (v. 2.17+) and musllinux (v. 1.2+) architecture.
-       - macOS with aarch64 and x86_64 architecture. (v. 10.9+)
-       - All of this Wheels provided in the Repository Only Provides Wheels for python with version 3.10 3.11 and 3.12.
-       - This setup will automatically download the correct wheel Based on your python/pip version and OS / hardware architecture setup.
-       - To ensure that package is safe as credibility (without additional suspicious download), see release : [releases](https://github.com/Micro-Novelty/abstract-modules/releases).
+| Distribution Type | Architecture / Platform | Supported Python Versions | Notes |
+| :--- | :--- | :--- | :--- |
+| **Wheel (`.whl`)** | `aarch64` (`manylinux_2_17+`) | 3.10, 3.11, 3.12, 3.13 | Precompiled binary only |
+| **Wheel (`.whl`)** | `aarch64` (`musllinux_1.2+`) | 3.10, 3.11, 3.12, 3.13 | Precompiled binary only |
+| **Wheel (`.whl`)** | Windows 64-bit | 3.10, 3.11, 3.12 | Precompiled binary |
+| **Source Tarball (`.tar.gz`)** | Cross-platform / Broad architectures | Up to 3.14 | Broad compatibility across environments |
+
 
    
 __________________________________________________________________________________________________
