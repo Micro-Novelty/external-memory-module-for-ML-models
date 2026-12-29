@@ -311,7 +311,7 @@ ________________________________________________________________________________
   > - Alpha based documentation for Transformer,
   > - Main Architectures for the entire library,
   > - Branch: [introduction, proofs and demo scripts](https://github.com/Micro-Novelty/IntegratedPipeline-Framework-for-Continual-learning-Machine-Learning-Models/tree/introduction)
-  - > Library Python wheels provider repository: [Wheels provider repository)](https://github.com/Micro-Novelty/abstract-modules/releases)
+
 
 **Consider check our other project**
 
