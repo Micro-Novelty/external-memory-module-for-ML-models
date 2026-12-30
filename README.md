@@ -99,6 +99,7 @@ ________________________________________________________________________________
 | **Anomaly Detection** | `IsolationForest` |
 
 > **Note:** Scikit-learn models not listed above are currently unsupported for `
+> _______________________________________________________________________________________
 > **GUI / Custom intuitive dashboard** for inspecting the model memories (Very useful for dissecting the model memories, training data, and weights), download the file: [memory_dashboard](dashboard/memory_dashboard.py)
 
 
