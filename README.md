@@ -73,6 +73,8 @@ ________________________________________________________________________________
 - Benefits:
   - Saving model parameters and arguments are cheap without quickly accumulate as storage bloat as it was converted to binary (BLOB) inside the SQLite database and JSON for simpler parameter arguments.
   - Model parameters retrieval only requires user to only pass the X, y samples and the model used, as arguments to the save_model() function, no constant memory strings to remember load saved parameters and weights. This provides user flexibility allowing them to continuously train their single model on other samples without creating its own specific memory name strings for each saved Model parameters.
+  - PipelineAssembly have its own intuitive GUI / dashboard for inspecting the SQliite database that contain the model memories, prediction capabilities, training data, and data drift alerts. 
+
 
 ## Architectural flow:
 <img width="800" height="500" alt="Alur PipelineAssembly Empat Langkah" src="https://github.com/user-attachments/assets/0d9e1f7e-6736-40f6-ace0-69b6d876863c" />
@@ -100,7 +102,7 @@ ________________________________________________________________________________
 
 > **Note:** Scikit-learn models not listed above are currently unsupported for `
 > _______________________________________________________________________________________
-> **GUI / Custom intuitive dashboard** for inspecting the model memories (Very useful for dissecting the model memories, training data, and weights) : [memory_dashboard](dashboard/README.md)
+> **GUI / Custom intuitive dashboard** for inspecting the model memories (Very useful for dissecting the model memories, training data, and weights), README : [memory_dashboard](dashboard/README.md)
 
 
 
