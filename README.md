@@ -29,10 +29,7 @@ AbstractIntegratedModule or short as *AIM* is Python library that **provides an 
 > 
 > For users who have used IntegratedPipeline framework in version <= 1.4.7. consider upgrade :  *pip install --upgrade AbstractIntegratedModule[full]* to use newer version of IntegratedPipeline.
 > 
-> NOTE:
-> 
-> The library provide 2 main modules, PipelineAssembly for creating external memory for scikit-learn models, and IntegratedPipeline for regular DL models inside the library that is already augmented with external database (see intro below).
-> - All of the files provided here can be found in the main Github repository, for users who read the README in PyPi, consider visiting the official github repository:
+> - NOTE: All of the files provided here can be found in the main Github repository, for users who read the README in PyPi, consider visiting the official github repository:
 > - link: https://github.com/Micro-Novelty/external-memory-module-for-ML-models
 
 
@@ -294,7 +291,7 @@ Forests are saved as signed pickles. The key comes from `blob_key=`, then the `M
 _______________________________________________________________________________________________________________
 
 ### Consider check
-  - [EXPERIMENTAL OPTION] [IntegratedPipeline framework](https://github.com/Micro-Novelty/framework-for-stateful-continual-learning-machine-learnig-models/tree/integrated-pipeline-branches)
+  - [EXPERIMENTAL OPTION] [IntegratedPipeline framework intro](https://github.com/Micro-Novelty/framework-for-stateful-continual-learning-machine-learnig-models/tree/integrated-pipeline-branches)
   - [ROADMAP.md](ROADMAP.md)
   - [SECURITY.md](SECURITY.md)
   - [Contributing.md](Contributing.md)
