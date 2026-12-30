@@ -22,17 +22,16 @@ ________________________________________________________________________________
 AbstractIntegratedModule or short as *AIM* is Python library that **provides an external memory for python scikit-learn ML models and also regular DL models (MLP, Transformer) that is already backed by *external memory* from SQLite database to store weights as memory, each memory inside the Model is auditable, transparent, and allows user to create a different memory for the model to learn new samples, without overwriting the *previous saved, trained weights* inside the SQlite database from different tasks**. Users can firstly train the model, and load the required weights for that specific memory name for later usage, train the current Model with another task while preserving the previous trained weights as memory inside the SQlite Database.
 
 > [!IMPORTANT]
-> This framework does not provide a standalone, new novel Deep-learning algorithms for a near-perfect continual learning behavior model, it is a Python framework that utilized SQlite database as a way to save memory and provide an instruction to build a stateful continual learning like memory management for Machine learning model.
+> AIM does not provide a standalone, new novel Deep-learning algorithms for a near-perfect continual learning behavior model, it is a Python framework that utilized SQlite database as a way to save memory and provide an instruction to build a stateful continual learning like memory management for Machine learning model.
 > 
-> The provided capability of continual learning does not provides the Model with "greater accuracy" than baseline Models, this framework is intented to provide consistent prediction performance for Machine learning Models using external memory (SQlite database) across different tasks while continuously training using the provided samples.
+> The provided capability of continual learning does not provides the Model with "greater accuracy" than baseline Models, AIM is intented to provide consistent prediction performance for Machine learning Models using external memory (SQlite database) across different tasks while continuously training using the provided samples.
 > The library provide 2 main modules: **PipelineAssembly** and **IntegratedPipeline (Experimental DL framework)**.
 > 
 > For users who have used AbstractIntegratedModule library to use IntegratedPipeline in version <= 1.4.7. consider upgrade :  *pip install --upgrade AbstractIntegratedModule[full]* to use newer version of IntegratedPipeline.
 > 
 > NOTE:
 > 
-> The framework provides 2 main modules, PipelineAssembly for creating external memory for scikit-learn models, and IntegratedPipeline for regular built-in models inside the framework that is already augmented with external database (see intro below).
-> - This Framework is made to be used for local tasks where fast continuous training can be made as a background backend process, assuming user has time to wait for training to be completed and NOT intended to be used for tasks requiring very fast decision making (in milisencond range).
+> The library provide 2 main modules, PipelineAssembly for creating external memory for scikit-learn models, and IntegratedPipeline for regular DL models inside the library that is already augmented with external database (see intro below).
 > - All of the files provided here can be found in the main Github repository, for users who read the README in PyPi, and wanted to try out the provided Python, shell or Dockerfile scripts for tests and demo, consider visiting the official github repository:
 > - link: https://github.com/Micro-Novelty/external-memory-module-for-ML-models
 
@@ -314,10 +313,7 @@ ________________________________________________________________________________
 
 > - Claude code skill specifically for creating a Pytorch Model (MLP, Transformer, LSTM all in pytorch) that mimics AbstractIntegratedModule memory management system that Continuously learn:
 >  - Branch: [View Create continual learning pytorch model skill for claude Code](https://github.com/Micro-Novelty/IntegratedPipeline-Framework-for-Continual-learning-Machine-Learning-Models/tree/create-clm-model)
->  - Framework stress test (Both IntegratedPipeline and PipelineAssembly in Test wheels action): [View github actions for framework stress tests](https://github.com/Micro-Novelty/external-memory-module-for-ML-models/actions)
->    - The stress test includes testing the framework using Github ARM64 and x86-64 runners. (Mac-OS runners might have issues).
->    - Check out any jobs that has "Test wheels" that's where the framework is tested against Regular samples, P2P and asynchronous processing capabilities.
->    - The asynchronous test might fail due to Github strict resource constraints, environment limits, and silent process terminations.
+
   
 
 ### Source code
