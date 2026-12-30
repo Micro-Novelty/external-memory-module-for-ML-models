@@ -318,7 +318,7 @@ ________________________________________________________________________________
 - PipelineAssembly source code : [Pipeline_assembly](src/pipeline_assembly.py)
 - IntegratedPipeline source code : [IntegratedPipeline](src/integrated.py)
 - __init__ checks for imports test script  : [init](src/__init__.py)
-- [lib.rs](rust_optimization_setups/lib.rs) that contains Rust optimization for ModelStorage handling for IntegratedPipeline.
+- [lib.rs](rust_optimization_/lib.rs) that contains Rust optimization for ModelStorage handling for IntegratedPipeline.
 > - [~] Note:
 >   - The source code is open and Free to anyone who:
 >   - Use it: Run the software for any personal, academic, or commercial purpose.
