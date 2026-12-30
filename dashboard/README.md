@@ -25,6 +25,9 @@ pip install numpy pandas scipy scikit-learn AbstractIntegratedModule
 
 Load history needs a version of `AbstractIntegratedModule` that includes the `LoadHistory` class.
 
+## Installation:
+- download dashboard python script: [dashboard_script](dashboard/memory_dashboard.py)
+
 ## Quick start
 
 ```bash
