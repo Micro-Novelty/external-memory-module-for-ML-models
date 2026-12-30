@@ -32,7 +32,7 @@ AbstractIntegratedModule or short as *AIM* is Python library that **provides an 
 > NOTE:
 > 
 > The library provide 2 main modules, PipelineAssembly for creating external memory for scikit-learn models, and IntegratedPipeline for regular DL models inside the library that is already augmented with external database (see intro below).
-> - All of the files provided here can be found in the main Github repository, for users who read the README in PyPi, and wanted to try out the provided Python, shell or Dockerfile scripts for tests and demo, consider visiting the official github repository:
+> - All of the files provided here can be found in the main Github repository, for users who read the README in PyPi, consider visiting the official github repository:
 > - link: https://github.com/Micro-Novelty/external-memory-module-for-ML-models
 
 
