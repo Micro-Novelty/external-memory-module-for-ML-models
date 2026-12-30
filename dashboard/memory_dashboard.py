@@ -71,8 +71,8 @@ h1{font:700 clamp(30px,6vw,48px)/1.1 Bahnschrift,"Avenir Next",ui-rounded,system
 nav{display:flex;gap:4px;flex-wrap:wrap;max-width:960px;margin:auto;padding:10px 16px 0}
 nav a{padding:6px 12px;border-radius:8px;text-decoration:none}nav a[aria-current=page]{background:var(--card);font-weight:600;box-shadow:inset 0 -2px 0 var(--bar)}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
-<style>
-/* pixel theme: delete this block and the font link above to get the old look back */
+<style id="px">
+/* pixel theme: the button in the navigation bar switches it off */
 :root{--bg:#e8e4f8;--card:#fffdf5;--ink:#1d1636;--mute:#564d7a;--line:#1d1636;--bar:#0b6b62;--neg:#c2371f;--warn:#8f4a00;--shade:#1d163655;--glow:#5b3fd6;--px:3px}
 @media(prefers-color-scheme:dark){:root{--bg:#15102b;--card:#241c46;--ink:#f4f0ff;--mute:#b8aee0;--line:#8d7fd6;--bar:#4ef0c0;--neg:#ff8a70;--warn:#ffd23f;--shade:#000a;--glow:#b69cff}}
 *{border-radius:0!important;backdrop-filter:none!important}
@@ -100,7 +100,7 @@ table{border:var(--px) solid var(--line);background:var(--card)}td,th{border-bot
 :focus-visible{outline:4px dashed var(--glow);outline-offset:3px}
 input[type=range]{box-shadow:none;border:0;accent-color:var(--glow)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style><nav aria-label="Pages"><a href="#">Library</a><a href="#!check">Why didn’t my model load?</a><a href="#!health" id="hl">Health check</a><a href="#!history">Load history</a><a href="#!compare">Compare</a><a href="#!cleanup">Cleanup</a></nav><main id="app">Loading…</main><script>
+</style><nav aria-label="Pages"><a href="#">Library</a><a href="#!check">Why didn’t my model load?</a><a href="#!health" id="hl">Health check</a><a href="#!history">Load history</a><a href="#!compare">Compare</a><a href="#!cleanup">Cleanup</a><button class="btn" id="theme" type="button"></button></nav><main id="app">Loading…</main><script>
 const app=document.getElementById("app");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const num=v=>typeof v=="number"?+v.toPrecision(4):v;
@@ -306,7 +306,7 @@ function starMap(stats){
  map.innerHTML="<p>Comparing stored samples…</p>";
  get("/api/map").then(({nodes,links})=>{
   const placed=nodes.some(n=>n.x!==null);
-  const hint=placed?"Closer cubes learned from more similar data. A line means 90% or more, same model key. Separate clusters have different column counts.":"Similarity is unavailable, so lights are in list order.";
+  const hint=placed?"Closer lights learned from more similar data. A line means 90% or more, same model key. Separate clusters have different column counts.":"Similarity is unavailable, so lights are in list order.";
   map.innerHTML=`<p>${hint}</p>`;const label=map.firstChild;
   nodes.forEach((m,i)=>{if(m.x===null){const r=Math.sqrt((i+.5)/nodes.length),a=i*2.39996;m.x=50+44*r*Math.cos(a);m.y=46+36*r*Math.sin(a)}});
   map.insertAdjacentHTML("beforeend",`<svg width="100%" height="100%" style="position:absolute;inset:0">${links.map(([i,j,s])=>`<line x1="${nodes[i].x}%" y1="${nodes[i].y}%" x2="${nodes[j].x}%" y2="${nodes[j].y}%" stroke="#dfe3ff" stroke-opacity=".45"><title>${s}% similar</title></line>`).join("")}</svg>`);
@@ -327,6 +327,10 @@ new MutationObserver(()=>{
  if(h){h.dataset.fx=1;app.classList.add("fresh");[...app.children,...app.querySelectorAll(".mem,.box")].forEach((e,i)=>e.style.setProperty("--i",Math.min(i,12)));
   clearTimeout(timer);timer=setTimeout(()=>app.classList.remove("fresh"),1400)}
 }).observe(app,{childList:true,subtree:true});
+function setTheme(pixel){document.getElementById("px").media=pixel?"all":"not all";document.getElementById("theme").textContent=pixel?"Classic look":"Pixel look"}
+let pixel=true;try{pixel=localStorage.getItem("theme")!="classic"}catch(e){}
+setTheme(pixel);
+document.getElementById("theme").onclick=()=>{pixel=!pixel;setTheme(pixel);try{localStorage.setItem("theme",pixel?"pixel":"classic")}catch(e){}};
 onhashchange=route;route();healthCount()
 </script></html>"""
  
