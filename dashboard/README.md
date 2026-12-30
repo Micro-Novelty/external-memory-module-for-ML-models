@@ -1,6 +1,6 @@
 # Memory Dashboard
 
-A local, pixel-art web dashboard for the model memories saved by `PipelineAssembly`.
+A local web dashboard, with pixel-art and classic looks, for the model memories saved by `PipelineAssembly`.
 
 ## Features
 
@@ -22,9 +22,6 @@ A local, pixel-art web dashboard for the model memories saved by `PipelineAssemb
 ```bash
 pip install numpy pandas scipy scikit-learn AbstractIntegratedModule
 ```
-
-## Installation:
-- Install the dashboard script: [dashboard_script](memory_dashboard.py)
 
 Load history needs a version of `AbstractIntegratedModule` that includes the `LoadHistory` class.
 
@@ -91,4 +88,6 @@ Drift checks look at input columns one at a time. They do not measure accuracy.
 
 ## Notes
 
-The pixel fonts load from Google Fonts. Offline, the dashboard uses a monospace font instead.
+The dashboard starts with the pixel look. Use the **Classic look** button in the navigation bar to switch to a non-pixel design, and **Pixel look** to switch back. Your browser remembers the choice.
+
+The pixel fonts load from Google Fonts. Offline, the pixel look uses a monospace font instead.
