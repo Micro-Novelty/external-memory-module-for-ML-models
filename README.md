@@ -27,7 +27,7 @@ AbstractIntegratedModule or short as *AIM* is Python library that **provides an 
 > The provided capability of continual learning does not provides the Model with "greater accuracy" than baseline Models, AIM is intented to provide consistent prediction performance for Machine learning Models using external memory (SQlite database) across different tasks while continuously training using the provided samples.
 > The library provide 2 main modules: **PipelineAssembly** and **IntegratedPipeline (Experimental DL framework)**.
 > 
-> For users who have used AbstractIntegratedModule library to use IntegratedPipeline in version <= 1.4.7. consider upgrade :  *pip install --upgrade AbstractIntegratedModule[full]* to use newer version of IntegratedPipeline.
+> For users who have used IntegratedPipeline framework in version <= 1.4.7. consider upgrade :  *pip install --upgrade AbstractIntegratedModule[full]* to use newer version of IntegratedPipeline.
 > 
 > NOTE:
 > 
