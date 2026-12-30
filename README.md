@@ -317,7 +317,7 @@ ________________________________________________________________________________
 - Note: The source code is provided in the repository *src* folder.
 - PipelineAssembly source code : [Pipeline_assembly](src/pipeline_assembly.py)
 - IntegratedPipeline source code : [IntegratedPipeline](src/integrated.py)
-- __init__ : [init](src/init.py)
+- __init__ checks for imports test script  : [init](src/__init__.py)
 - [lib.rs](rust_optimization_setups/lib.rs) that contains Rust optimization for ModelStorage handling for IntegratedPipeline.
 > - [~] Note:
 >   - The source code is open and Free to anyone who:
