@@ -23,6 +23,9 @@ A local, pixel-art web dashboard for the model memories saved by `PipelineAssemb
 pip install numpy pandas scipy scikit-learn AbstractIntegratedModule
 ```
 
+## Installation:
+- Install the dashboard script: [dashboard_script](memory_dashboard.py)
+
 Load history needs a version of `AbstractIntegratedModule` that includes the `LoadHistory` class.
 
 ## Quick start
