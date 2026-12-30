@@ -48,7 +48,7 @@ print(engine.get_database_path(engine.db_path))
 | --- | --- |
 | `--port 9000` | Use another port (default 8765). |
 | `--allow-delete` | Enable deleting on the Cleanup page. A backup is made first. |
-| `--drift MEMORY_NAME file.csv` | Check new data for drift, print the result and exit. |
+| `--drift MEMORY_NAME file.csv` | Check new data for drift, print the result and exit, change MEMORY_NAME and file.csv based on your real MEMORY_NAME and file.csv. |
 
 ## Data drift
 
