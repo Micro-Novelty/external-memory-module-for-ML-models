@@ -17,6 +17,7 @@ import hmac
 import io
 import difflib
 import warnings
+import time
 from contextlib import contextmanager
 from functools import partial
 import sklearn
@@ -127,6 +128,35 @@ def fix_serialized_string(raw_db_value):
 
 
 
+class LoadHistory:
+    """One row per load_model call, kept in <database>.history.db so the memory database is not touched."""
+    COLUMNS = ("loaded_at", "model_name", "model_key", "status", "chosen_memory",
+               "closest_memory", "similarity", "detail")
+
+    def __init__(self, db_path, keep=5000):
+        self.path, self.keep = f"{db_path}.history.db", keep
+
+    @staticmethod
+    def model_name(like):
+        if isinstance(like, str):
+            return like
+        if isinstance(like, Pipeline):
+            like = like.steps[-1][1]
+        return like.__name__ if isinstance(like, type) else type(like).__name__
+
+    def record(self, **entry):
+        entry.setdefault("loaded_at", time.strftime("%Y-%m-%d %H:%M:%S"))
+        try:
+            with closing(sqlite3.connect(self.path, timeout=5)) as conn, conn:
+                conn.execute(f"CREATE TABLE IF NOT EXISTS load_history ({', '.join(self.COLUMNS)})")
+                conn.execute(f"INSERT INTO load_history VALUES ({', '.join('?' * len(self.COLUMNS))})",
+                             [entry.get(c) for c in self.COLUMNS])
+                conn.execute("DELETE FROM load_history WHERE rowid <= (SELECT MAX(rowid) FROM load_history) - ?",
+                             (self.keep,))
+        except Exception as e:      # history must never break a load
+            print(f"[!] could not write load history: {type(e).__name__}: {e}")
+
+
 class PipelineAssembly:
     """
     Saves fitted scikit-learn pipelines ("memories") in one SQLite file and loads them back by recognising the data.
@@ -134,7 +164,7 @@ class PipelineAssembly:
     Typical use
     -----------
         pa = PipelineAssembly()
-        pa.init_db("memories.db").close()            # sets the path (a relative path is resolved next to this script)
+        pa.init_db("memories.db").close()            # relative paths go to Documents/PipelineAssembly/ by default (see db_dir)
         pa.register(Ridge, "ridge")                  # once per model class
         pipe = pa.new_pipeline(Ridge(alpha=3.0)).fit(X, y)
         pa.save_model(X, y, pipe)
@@ -1357,8 +1387,27 @@ class PipelineAssembly:
             raise ValueError("[>] load_model needs x= and y= (the training data) and like= "
                              "(a model instance, class, Pipeline or registered key)")
         self.last_match = self.last_status = self.last_error = None
-        with closing(self.init_db(self.db_path)) as conn:
-            return self._load_model(conn, x, y, like, threshold, allow_version_mismatch, require_exact, strict)
+        self._closest = None
+        try:
+            with closing(self.init_db(self.db_path)) as conn:
+                return self._load_model(conn, x, y, like, threshold, allow_version_mismatch, require_exact, strict)
+        finally:                                    # also runs when strict=True raises
+            self._record_load(like)
+
+    def _record_load(self, like):
+        try:
+            name, score = self._closest or (None, None)
+            match = self.last_match
+            LoadHistory(self.get_database_path(self.db_path)).record(
+                model_name=LoadHistory.model_name(like),
+                model_key=self._storage_key(like, self.spec_for(like)),
+                status=self.last_status or "error",
+                chosen_memory=match["name"] if match else None,
+                closest_memory=name,
+                similarity=None if score is None else float(score),
+                detail=self.last_error)
+        except Exception as e:
+            print(f"[!] could not write load history: {type(e).__name__}: {e}")
  
     def _load_model(self, conn, x, y, like, threshold, allow_version_mismatch, require_exact, strict):
         spec = self.spec_for(like)
@@ -1402,8 +1451,10 @@ class PipelineAssembly:
         exact_row = next((r for r in candidates if r[4] is not None and r[4] == fingerprint), None)
         if exact_row is not None:
             best, best_score, exact = exact_row[1:], 1.0, True
+            self._closest = (best[0], 1.0)
         else:
             best_score, best = self._best_by_similarity(candidates, x_c, y_c)
+            self._closest = (best[0], best_score) if best is not None else None
             exact = None if (best is not None and best[3] is None) else False
             if require_exact:
                 if best is None:
