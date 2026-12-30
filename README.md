@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> - IntegratedPipeline Framework is made to be used for local tasks where fast continuous training can be made as a background backend process, assuming user has time to wait for training to be completed and NOT intended to be used for tasks requiring very fast decision making (in milisencond range).
+
 
 ### [IntegratedPipeline Intro]:
 - IntegratedPipeline provides specialized MLP using its own specialized Geometric Weight Encoding (AWE) that is used for Quantization-Aware-Training (QAT) for lower memory usage and faster convergence during training specifically in 3-bit quantization, specialized efficient Transformer architecture for scarce data training/prediction with alpha-based computation, specifically designed for Transformer to tolerate low samples training.
