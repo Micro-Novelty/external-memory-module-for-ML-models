@@ -150,7 +150,7 @@ Configure the agent with `secret_key=None` and send an authentication message wi
 **Impact**
 An allowed host can pass authentication without a secret, or a network observer can capture it. By default only `127.0.0.1` is allowed (line 26650), which limits exposure unless the list is extended.
 
-## Vuln 7 report: Unsafe pickle loading of Transformer weights
+## Vuln 11 report: Unsafe pickle loading of Transformer weights
 
 **CWE:** CWE-502. **Severity:** High. The reporter proposed CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H (7.8).
 
