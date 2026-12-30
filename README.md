@@ -8,6 +8,7 @@
 
 - For a much In-Depth Explanation You can visit This repository to learn more about AWE and its performance results:
 - Link: https://github.com/Micro-Novelty/Specialized-MLP-for-noise-robustness
+- AWE for QAT (Quantization Aware Training) benchmark documentation and scripts: [QAT_Benchmark](QAT_benchmark/init_benchmark.py)
 > - Note:
 >  - The explanation itself inside the link repository is Outdated, since AWE has been improved over time.
 
