@@ -287,7 +287,7 @@ Forests are saved as signed pickles. The key comes from `blob_key=`, then the `M
 
 - **Anomaly flags shifted after `update`:** with a numeric `contamination`, the cut-off is recalculated from the new batch only.
 - **Similar data loaded the wrong model:** check `pa.last_match`, and keep `require_exact=True`.
-- **A setting changed after reload:** see `unsaved_params_docs.md`.
+- **A setting changed after reload:** see [unsaved_params_doc](split-READMEs/unsaved_params_docs.md)
 - **Memory missing or unexpected:** run `pa.list_memories()`.
 
 
