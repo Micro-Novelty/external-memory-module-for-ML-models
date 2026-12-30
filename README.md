@@ -3,7 +3,7 @@
 **Custom made specialized Python framework that provide external memory module for Scikit-learn models and optimizedd Deep learning models with built in external memory.**
 _________________________________________________________________________________________________
 
-<img width="800" height="530" alt="Cuplikan layar dari 2026-12-28 16-44-38" src="https://github.com/user-attachments/assets/66b8c3ff-2ba2-4d24-87e4-6e978b0eb046" />
+<img width="800" height="530" alt="Cuplikan layar dari 2026-12-30 17-24-40" src="https://github.com/user-attachments/assets/152dc0ed-ef36-41b9-96a3-d375062ef597" />
 
 
 
