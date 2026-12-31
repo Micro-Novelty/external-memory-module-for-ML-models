@@ -145,16 +145,19 @@ ________________________________________________________________________________
 
 ```python
 pa = PipelineAssembly()
-pa.init_db("memories.db").close()                 # 1. set the database
+conn = pa.init_db("memories.db").close()                 # 1. set the database
 pa.register(IsolationForest, "isolation_forest")  # 2. register, once per instance
 pipe = pa.new_pipeline(IsolationForest(random_state=1)).fit(X)  # 3. fit
 pa.save_model(X=X, model=pipe)                    # 4. keywords, not positions
 
 model, imputer, scaler = pa.load_model(x=X, like=IsolationForest)
 if model is None:
-    print(pa.last_status, pa.last_error)          # why it failed
+    pa.save_model(conn, X, y, pipe)               # 5. save pipe to database if model is None.
+    print(pa.last_status, pa.last_error)          # why it failed (if any error).
 else:
     pipe = pa.build_pipeline(model, imputer, scaler)
+
+
 ```
 
 `y` is needed for every model except anomaly models.
