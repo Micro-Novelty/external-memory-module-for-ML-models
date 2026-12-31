@@ -78,7 +78,7 @@ ________________________________________________________________________________
 
 ## Architectural flow:
 <img width="800" height="500" alt="Diagram Pipeline dengan Cabang Kondisional" src="https://github.com/user-attachments/assets/844fe44c-f5ad-4446-870c-4b3641529f0f" />
-- **User is advised to store a model into the database *if* any load_model() calls return none result**, if a model is loaded, save_model() call will be skipped. The underlying example of this workflow is shown in *Quick usage*, read [requirements](#requirements) before continuing to [quick_usage](#quick-usage).
+- User is advised to store a model into the database *if* any load_model() calls return none (or model is none) result. If a model is loaded, save_model() call will be skipped. The underlying example of this workflow is shown in *Quick usage*, read [requirements](#requirements) before continuing to [quick_usage](#quick-usage). This helps to prevent continuous memory overwrite.
 
 
 ________________________________________________________________________________________________
