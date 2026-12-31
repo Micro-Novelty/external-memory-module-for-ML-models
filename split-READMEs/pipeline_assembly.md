@@ -2,17 +2,18 @@
 - This documentations below are explaining how to use PipelineAssembly using regular scikit-learn Pipeline and TransformedTargetRegressor that contains classification or regression model:
 - [Functions explanation](#functions-explanations)
 - [Classification Models:](#classification-models)
-   - [PipelineAssembly using RandomForestClassifier](#using-randomforestclassifier)
-   - [PipelineAssembly using LogisticRegression](#using-logisticregression)
-   - [PipelineAssembly using SGDClassifier](#using-sgdclassifier)
+   - [PipelineAssembly with RandomForestClassifier](#using-randomforestclassifier)
+   - [PipelineAssembly with LogisticRegression](#using-logisticregression)
+   - [PipelineAssembly with MLP](#using-mlp)
+   - [PipelineAssembly with SGDClassifier](#using-sgdclassifier)
 - [Regression Models](#regression-models)
-  - [PipelineAssembly using LinearRegression](#using-linearregression)
-  - [PipelineAssembly using Ridge](#using-ridge)
-  - [PipelineAssembly using SGDRegressor](#using-sgdregressor)
-  - [PipelineAssembly using TransformedTargetRegressor with SGDRegressor](#using-transformedtargetregressor-with-sgdregressor)
-  - [PipelineAssembly using TransformedTargetRegressor with Ridge](#using-transformedtargetregressor-with-ridge)
+  - [PipelineAssembly with LinearRegression](#using-linearregression)
+  - [PipelineAssembly with Ridge](#using-ridge)
+  - [PipelineAssembly with SGDRegressor](#using-sgdregressor)
+  - [PipelineAssembly with TransformedTargetRegressor with SGDRegressor](#using-transformedtargetregressor-with-sgdregressor)
+  - [PipelineAssembly with TransformedTargetRegressor with Ridge](#using-transformedtargetregressor-with-ridge)
 - [Anomaly detection models](#anomaly-detection-models)
-  - [PipelineAssembly using IsolationForest](#using-isolationforest)
+  - [PipelineAssembly with IsolationForest](#using-isolationforest)
 - NOTE: some parameters are unsaved by PipelineAssembly, for more details, read:
    - path: [unsaved_params.md](unsaved_params_docs.md)
   
@@ -199,6 +200,89 @@ else:
 # ...
 
 ```
+
+### Using MLP
+
+```python
+# ____________ imports  _____________
+from sklearn.neural_network import MLPClassifier
+from AbstractIntegratedModule import PipelineAssembly
+from sklearn.model_selection import train_test_split
+
+X, y = "<All your samples here>" # <- CHANGE THIS.
+X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )  # split the data (important).
+
+
+# _____________ init example workflow (1)_______________
+# put all your mlp hyperparams you will use for training and prediction inside this (defaults) dictionary:
+defaults = dict(max_iter=1000, alpha=1e-3, early_stopping=False, n_iter_no_change=20) 
+# defaults dict are NOT needed for other models except MLP (remove defaults dict when using other models).
+
+# initialize PipelineAssembly:
+mod = PipelineAssembly(mlp_defaults=defaults)
+model_name = "mlp" # "mlp" name is freely customizable, can be change to any name (Must be str).
+
+# register to PipelineAssembly, pass only the Model name (instance) and model_name:
+mod.register(MLPClassifier, model_name) 
+
+# database setup:
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
+conn = mod.init_db(db_path) # create the database and connections, pass db_path as argument.
+
+mod.list_memories(conn) 
+# utility function to list memories inside the database, pass conn as argument.
+
+# __model setup __
+# put the MLP and its params here:
+MODEL = {model_name: lambda: MLPClassifier(hidden_layer_sizes=(32, 16), alpha=1e-3, max_iter=1000,
+                                 early_stopping=False, n_iter_no_change=20, random_state=42, verbose=True)
+        } 
+# NOTE:
+# using this dictionary setup is a must to let PipelineAssembly do a correct model retrieval. (User can change MLPClassifier into other models the user want)
+# define MLP instance and its hyperparams inside MODEL Dict, Note that the params, hyperparams and arguments used in the MLP class have the same similarity as in the previous (defaults) dictionary.
+# MODEL can store many MLP class more than 1 inside the dictionary, allowing users to save as many models as possible.
+# for example here we only use 1 MLP Model.
+# ex: 5 separate MLP class, requires 5 separate model_name strings you need to create, and pass all the MLP classes into the MODEL dictionary with its respective model_name string for each MLP model.
+# ex with other Models:
+# MODEL = {model_name: lambda: LinearRegression()} 
+
+# choose the model based on model_name string.
+chosen_model = MODEL[model_name]()  # <- pass with extra ().
+
+
+# ________________________ Model parameters and weights retrieval (2) ________________________
+# like= parameter is used to load the model instance saved in database.
+saved_model, saved_imputer, saved_scaler = mod.load_model(X, y, like=chosen_model)
+
+# if saved_model is not None, the imputer and scaler is guaranteed to exist.
+if saved_model is not None:
+    # This function assembles a new Pipeline with the saved model parameters and weights.
+    pipeline = mod.build_pipeline(saved_model, saved_imputer, saved_scaler)   
+    # preprocess with the loaded imputer and scaler (IMPORTANT FUNCTION) after build_pipeline().
+    mod.update(pipeline, X_train, y_train)
+
+else:
+    # Build entirely new Pipeline() class with the Model you want
+    pipeline = mod.new_pipeline(chosen_model)
+    pipeline.fit(X_train, y_train)
+
+# user can initiate fine tuning before saving the model.
+
+# ____________________________ Save Model parameters (3) __________________________
+# only save if saved_model is fully None. 
+if saved_model is None:
+    # pass conn, samples, and your pipeline:
+    mod.save_model(conn, X, y, pipeline)
+else:
+    # skip saving the model parameters if previous model parameters are loaded.
+    print('[>] Saved model loaded, saving model is not needed')
+
+
+# Your prediction block below here... (or hyperparameter tuning).
+```
+
 
 ### Using SGDClassifier
 ```python
