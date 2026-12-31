@@ -19,7 +19,7 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________
 
 ## Intro:
-AbstractIntegratedModule or short as *AIM* is Python library that **provides an external memory for python scikit-learn ML models and also regular DL models (MLP, Transformer) that is already backed by *external memory* from SQLite database to store weights as memory, each memory inside the Model is auditable, transparent, and allows user to create a different memory for the model to learn new samples, without overwriting the *previous saved, trained weights* inside the SQlite database from different tasks**. Users can firstly train the model, and load the required weights for that specific memory name for later usage, train the current Model with another task while preserving the previous trained weights as memory inside the SQlite Database.
+AbstractIntegratedModule or short as *AIM* is Python library that **provides an external memory for python scikit-learn ML models and also regular DL models (MLP, Transformer) that is already backed by *external memory* from SQLite database to store weights as memory, each memory inside the Model is auditable, transparent, and allows user to create a different memory for the model to learn new samples. The stored weights are left unchanged *if* the user does not intentionally overwrite them.**. Users can firstly train the model, and load the required weights for that specific memory name for later usage, train the current Model with another task while preserving the previous trained weights as memory inside the SQlite Database.
 
 > [!IMPORTANT]
 > **AIM does not provide a standalone, new novel Deep-learning algorithms for a near-perfect continual learning behavior model**, it is a Python framework that utilized SQlite database as a way to save memory and provide an instruction to build a stateful continual learning like memory management for Machine learning model.
@@ -100,7 +100,7 @@ ________________________________________________________________________________
 | **Regression** | `LinearRegression`, `Ridge`, `SGDRegressor`, `TransformedTargetRegressor` (with `Ridge` or `SGDRegressor`) |
 | **Anomaly Detection** | `IsolationForest` |
 
-> **Note:** Scikit-learn models not listed above are currently unsupported for `
+> **Note:** Scikit-learn models not listed above are currently unsupported to use PipelineAssembly.`
 > _______________________________________________________________________________________
 > **GUI / Custom intuitive dashboard** for inspecting the model memories (Very useful for dissecting the model memories, training data, and weights), README : [memory_dashboard](dashboard/README.md)
 
