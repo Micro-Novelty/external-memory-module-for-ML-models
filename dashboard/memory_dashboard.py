@@ -5,7 +5,7 @@
 Needs numpy; the load checker and health check also need pandas and: pip install AbstractIntegratedModule Drift checks write their results to <database>.drift.json.
 The database itself only changes when started with --allow-delete (Cleanup page), and never unpickles model_blob.
 """
-import argparse, io, json, math, sqlite3
+import argparse, io, json, math, sqlite3, threading
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib import metadata
@@ -159,7 +159,7 @@ async function memory(name){
  ${m.weights.length?`<h2>What the model learned</h2><p class="mute">Larger bars have more influence on the prepared (scaled) inputs. This is not proof of cause and effect. Up to 25 are shown.</p><div class="grid">${m.weights.map(bars).join("")}</div>`:`<h2>What the model learned</h2><p class="mute">This kind of model cannot be summarized as one weight per column.</p>`}
  ${m.preparation.length?`<h2>How data is prepared</h2>${table(["Column","Fills missing values with","Average","Typical spread"],m.preparation.map(r=>r.map(v=>v??"")))}`:""}
  <h2>Settings</h2>${Object.keys(m.settings).length?table(["Setting","Value"],Object.entries(m.settings)):'<p class="mute">No settings are readable without loading the saved model, which this dashboard never does.</p>'}
- <details><summary>Advanced: raw stored record</summary><pre>${esc(JSON.stringify(m.raw,null,1))}</pre></details>`;extras(m);tryBox(m);driftBox(m)}
+ <details><summary>Advanced: raw stored record</summary><pre>${esc(JSON.stringify(m.raw,null,1))}</pre></details>`;extras(m);tryBox(m);driftBox(m);scoreBox(m,m.scores)}
 async function healthPage(){
  const h=await get("/api/health"),bad=h.filter(m=>m.issues.length).length;
  app.innerHTML=`<a href="#">Back to all memories</a><h1>Health check</h1><p>${bad?`${bad} of ${h.length} models need attention.`:`No problems found in ${h.length} models.`}</p>`+h.map(m=>
@@ -193,6 +193,15 @@ function tryBox(m){
    if(mine!=turn)return;if(!r.ok)throw Error(d.error);
    out.innerHTML=`<p>Prediction: <b>${esc(show(d.prediction))}</b></p>${d.chances.length?bars({title:"Chance of each answer",items:d.chances}):""}${d.parts?bars(d.parts)+`<p class="mute">${esc(d.note)}</p>`:'<p class="mute">Per-input contributions are only available for linear models.</p>'}`}
   catch(e){out.textContent=e.message}}}
+function scoreBox(m,runs){
+ if(!m.scorable)return;
+ let box=app.querySelector("#scores");
+ if(!box){box=document.createElement("section");box.id="scores";app.appendChild(box)}
+ if(!runs?.length){box.innerHTML='<h2>Score history</h2><p class="mute">No tests yet. Results from “Test on new data” and Compare are saved here.</p>';return}
+ const main=r=>r.measures[0],name=main(runs[runs.length-1])[0],latest=runs[runs.length-1];
+ // only the same test file gives a fair trend
+ const same=runs.filter(r=>r.test_id==latest.test_id&&main(r)[0]==name);
+ box.innerHTML=`<h2>Score history</h2>${same.length>1?bars({title:`${name} on ${latest.file}, oldest first`,items:same.slice(-20).map((r,i)=>[`${i+1}. ${r.tested}`,Number(main(r)[1])])}):'<p class="mute">Test the same file again after retraining to see a trend.</p>'}${table(["Tested","File","Rows",name,"Model version","Note"],[...runs].reverse().map(r=>[r.tested,`${r.file} (${r.test_id})`,r.rows,main(r)[0]==name?main(r)[1]:"different measure",r.model_id,r.same_data?"training data, too optimistic":""]))}`}
 function driftBox(m){
  const box=document.createElement("section");
  box.innerHTML=`<h2>Check for data drift</h2><p class="mute">Upload recent production inputs as CSV with a header row. No true answers needed. The result is remembered and raises an alert.</p><p><input type="file" id="prod" accept=".csv" aria-label="Production CSV"> <button class="btn" id="drift">Check drift</button></p><div id="dout" aria-live="polite"></div>`;
@@ -226,7 +235,7 @@ function versus(){
  picker(t=>{csv=t;reset()});["a","b","target"].forEach(i=>$(i).addEventListener("change",reset));
  $("go").onclick=async()=>{const out=$("out");if(!csv){out.textContent="Choose a CSV file first.";return}
   reset();const mine=turn;out.textContent="Scoring…";
-  const res=await Promise.allSettled(["a","b"].map(async i=>{const r=await fetch("/api/score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({csv,name:$(i).value,target:$("target").value})}),d=await r.json();if(!r.ok)throw Error(d.error);return d}));
+  const res=await Promise.allSettled(["a","b"].map(async i=>{const r=await fetch("/api/score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({csv,name:$(i).value,target:$("target").value,file:$("file").files[0]?.name})}),d=await r.json();if(!r.ok)throw Error(d.error);return d}));
   if(mine!=turn)return;
   const [a,b]=res.map(r=>r.value),val=(d,k)=>d?.measures.find(m=>m[0]==k)?.[1];
   const names=[...new Set([a,b].flatMap(d=>d?d.measures.map(m=>m[0]):[]))];
@@ -246,7 +255,8 @@ function extras(m){
  const $=id=>document.getElementById(id);let csv="";
  if(m.scorable){picker(t=>csv=t);
   $("go").onclick=async()=>{const out=$("out");if(!csv){out.textContent="Choose a CSV file first.";return}out.textContent="Testing…";
-   try{const r=await fetch("/api/score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({csv,name:m.memory_name,target:$("target").value})}),d=await r.json();
+   try{const r=await fetch("/api/score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({csv,name:m.memory_name,target:$("target").value,file:$("file").files[0]?.name})}),d=await r.json();
+    if(d.history)scoreBox(m,d.history);
     if(!r.ok)throw Error(d.error);
     out.innerHTML=`<p>Tested on ${d.rows} rows.</p>${d.same_data?'<p class="warn">This is the training data, so these results are too optimistic.</p>':""}${table(["Measure","Result"],d.measures)}${d.matrix?`<h3>True answer (rows) against predicted (columns)</h3>${table(["",...d.labels.map(esc)],d.matrix.map((r,i)=>[d.labels[i],...r]))}`:""}`}
    catch(e){out.textContent=e.message}}}
@@ -863,6 +873,35 @@ def load_history(limit=500):
         return [dict(r) for r in conn.execute("SELECT * FROM load_history ORDER BY rowid DESC LIMIT ?", (limit,))]
 
 
+SCORE_LOCK = threading.Lock()      # Compare scores two memories at the same time
+
+
+def score_log():
+    path = DB.with_name(DB.name + ".scores.json")
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+
+
+def record_score(row, result, filename, csv):
+    """Keep the newest 100 test results of a memory and return them."""
+    path = DB.with_name(DB.name + ".scores.json")
+    with SCORE_LOCK:
+        log = score_log()             # a damaged file raises here, so it is never overwritten
+        runs = log.setdefault(row["memory_name"], [])
+        runs.append(dict(
+            tested=f"{datetime.now():%Y-%m-%d %H:%M}", file=filename, rows=result["rows"],
+            test_id=hashlib.sha256(csv.encode()).hexdigest()[:8],
+            model_id=hashlib.sha256(row["params"].encode()).hexdigest()[:8],
+            same_data=bool(result.get("same_data")), measures=result["measures"]))
+        del runs[:-100]
+        temp = path.with_name(path.name + ".tmp")
+        temp.write_text(json.dumps(log, default=float), encoding="utf-8")
+        os.replace(temp, path)
+    return runs
+
+
 def installed_sklearn():
     try:
         return metadata.version("scikit-learn")
@@ -972,6 +1011,10 @@ def detail(name):
                      for n in columns(p)]
     last = drift_log().get(name)
     out["drift_check"] = last if last and last["data_id"] == row.get("data_fingerprint") else None
+    try:
+        out["scores"] = score_log().get(name, [])
+    except ValueError:
+        out["scores"] = []
     out["snippet"] = snippet(from_class, row["model_type"], p) if from_class else None
     out.update(facts=facts, settings=q.get("hyper", {}), preparation=preparation(p), weights=weights(p),
                raw=p)
@@ -1170,6 +1213,10 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/api/score":
                 rows = query("SELECT * FROM model_memory WHERE memory_name = ?", (req["name"],))
                 data = score(rows[0], req)
+                try:
+                    data["history"] = record_score(rows[0], data, req.get("file") or "upload", req["csv"])
+                except Exception as e:
+                    data["history_error"] = f"This result could not be saved: {e}"
             else:
                 mod, matcher = checks()
                 rows, version = all_rows(), installed_sklearn()
