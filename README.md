@@ -19,10 +19,10 @@ ________________________________________________________________________________
 _________________________________________________________________________________________________
 
 ## Intro:
-AbstractIntegratedModule or short as *AIM* is Python library that **provides an external memory for python scikit-learn ML models and also regular DL models (MLP, Transformer) that is already backed by *external memory* from SQLite database to store weights as memory, each memory inside the Model is auditable, transparent, and allows user to create a different memory for the model to learn new samples. The stored weights are left unchanged *if* user does not intentionally overwrite them.** Users can firstly train the model, and load the required weights for that specific memory name for later usage, train the current Model with another task while preserving the previous trained weights as memory inside the SQlite Database.
+AbstractIntegratedModule or short as *AIM* is Python library that **provides an external memory for python scikit-learn pipeline and also regular DL models (MLP, Transformer) that is already backed by *external memory* from SQLite database to store weights as memory, each memory inside the Model is auditable, transparent, and allows user to create a different memory for the model to learn new samples. The stored weights are left unchanged *if* user does not intentionally overwrite them.** Users can firstly train the pipeline instance containing a single model, and load the required weights for that specific memory name for later usage, train the current pipeline with another task while preserving the previous trained weights as memory inside the SQlite Database.
 
 > [!IMPORTANT]
-> **AIM does not provide a standalone, new novel Deep-learning algorithms for a near-perfect continual learning behavior model**, it is a Python framework that utilized SQlite database as a way to save memory and provide an instruction to build a stateful continual learning like memory management for Machine learning model.
+> **AIM does not provide a standalone, new novel Deep-learning algorithms for a near-perfect continual learning behavior model**, it is a Python framework that utilized SQlite database as a way to save memory and provide an instruction to build a stateful continual learning like memory management for Machine learning pipeline.
 > 
 > The provided capability of continual learning does not provides the Model with "greater accuracy" than baseline Models, AIM is intented to provide consistent prediction performance for Machine learning Models using external memory (SQlite database) across different tasks while continuously training using the provided samples.
 > The library provide 2 main modules: **PipelineAssembly** and **IntegratedPipeline (Experimental DL framework)**.
@@ -36,7 +36,7 @@ AbstractIntegratedModule or short as *AIM* is Python library that **provides an 
 ____________________________________________________________________________________________________________________
 ## Library Short Description
 - Development Stage on PyPi: [![PyPI version](https://img.shields.io/pypi/v/AbstractIntegratedModule.svg)](https://pypi.org/project/AbstractIntegratedModule/) Official Stable Release. The library source code is open-sourced with MIT License.
-- Main purpose: Provide an external memory module for scikit-learn models.
+- Main purpose: Provide an external memory module for scikit-learn pipeline.
   - Experimental module: Provide a framework to create Deep learning models optimized using Cython + PipelineAssembly style external memory already augmented for Transformer and LSTM.
     
 - Installation: 
@@ -69,7 +69,7 @@ ________________________________________________________________________________
 - PipelineAssembly is a helper module **specifically designed for providing a way to build regular scikit-learn (sklearn) Pipelines that contains sklearn models (MLP, LinearRegression, RandomForest) where each Model parameters and weights inside the regular Pipeline is already registered to be saved into an external memory (SQLite database)**. PipelineAssembly stores a compressed, unencrypted sample of your training data (both X and y, up to 5,000 rows by default) in its SQLite database. The sample is used to find similar data when *require_exact=False;* the default exact match uses a SHA-256 fingerprint of the full data instead. Treat the database file as you would the training data itself. You can change the limit with sample_rows; sample_rows=None stores every row. In short, this module is a gateway to connect to the SQLite database to form stateful continual learning behavior specifically designed for sklearn models.
 
 - Benefits:
-  - Saving model parameters and arguments are cheap without quickly accumulate as storage bloat as it was converted to binary (BLOB) inside the SQLite database and JSON for simpler parameter arguments.
+  - Saving a model parameters and arguments from Pipeline instance are cheap without quickly accumulate as storage bloat as it was converted to binary (BLOB) inside the SQLite database and JSON for simpler parameter arguments.
   - Model parameters retrieval only requires user to only pass the X, y samples and the model used, as arguments to the save_model() function, no constant memory strings to remember load saved parameters and weights. This provides user flexibility allowing them to continuously train their single model on other samples without creating its own specific memory name strings for each saved Model parameters.
   - PipelineAssembly have its own intuitive GUI / dashboard for inspecting the SQliite database that contain the model memories, prediction capabilities, training data, and data drift alerts. 
 
