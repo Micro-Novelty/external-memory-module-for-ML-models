@@ -131,7 +131,7 @@ if model is None:                   # first run: train and save
 else:                               # later runs: reuse
     pipe = pa.build_pipeline(model, imputer, scaler)
 
-print(pipe.score(X, y))             # training accuracy, only to show it works
+print(pipe.score(X, y))             # training accuracy, only to show it works before real prediction.
 ```
 - NOTE: See in-depth explanations and other quick usage examples using PipelineAssembly with detailed explanations for other Models: (RandomForest, MLP, LinearRegression, and more):
   - path: [pipeline_assembly_documentation.md](split-READMEs/pipeline_assembly.md)
@@ -152,7 +152,6 @@ pa.save_model(X=X, model=pipe)                    # 4. keywords, not positions
 
 model, imputer, scaler = pa.load_model(x=X, like=IsolationForest)
 if model is None:
-    pa.save_model(conn, X, y, pipe)               # 5. save pipe to database if model is None.
     print(pa.last_status, pa.last_error)          # why it failed (if any error).
 else:
     pipe = pa.build_pipeline(model, imputer, scaler)
