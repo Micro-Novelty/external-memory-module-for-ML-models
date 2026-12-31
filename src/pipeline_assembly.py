@@ -126,6 +126,32 @@ def fix_serialized_string(raw_db_value):
 
     return raw_db_value
 
+class PredictionHelper:
+    @staticmethod
+    def explain_predictions(model, X, names=None, top_k=None):
+        """Label, display name, confidence (probability of the predicted label) and ranked classes per row.
+        names: {label or str(label): display name}, or a list in classes_ order. top_k None = all classes."""
+        classes = list(model.classes_)
+        if names is None:
+            names = {}
+        elif not isinstance(names, dict):
+            if len(names) != len(classes):
+                raise ValueError(f"names has {len(names)} entries but the model has {len(classes)} classes")
+            names = dict(zip(classes, names))
+        if top_k is not None and top_k < 1:
+            raise ValueError("top_k must be at least 1, or None for every class")
+
+        def display(c):
+            return next((names[k] for k in (c, str(c)) if k in names), str(c))
+
+        position = {c: i for i, c in enumerate(classes)}
+        rows = []
+        for label, p in zip(model.predict(X), model.predict_proba(X)):
+            order = np.argsort(p)[::-1][:top_k]
+            rows.append({"label": label, "name": display(label), "confidence": float(p[position[label]]),
+                         "ranking": [(display(classes[i]), round(float(p[i]), 3)) for i in order]})
+        return rows
+
 
 
 class LoadHistory:
@@ -285,7 +311,10 @@ class PipelineAssembly:
         if issubclass(cls, TransformedTargetRegressor):
             return dict(dump=self._ttr_dump, restore=self._ttr_restore, update=self._ttr_update,
                         task="regression", uses_blob=False, variant=self._ttr_variant, update_kind="inherit")
-        return None
+                        
+        else:
+            print('[>] Cant match any known Model.')
+            return None
  
     def register(self, cls, key, dump=None, restore=None, update=None, needs_preproc=None,
                  uses_blob=None, task=None, variant=None, update_kind=None, partial_classes=None):
@@ -986,7 +1015,7 @@ class PipelineAssembly:
                 raise TypeError(f"scaler must be a StandardScaler, not {type(scaler).__name__}")
             if not (scaler.with_mean and scaler.with_std):
                 raise ValueError("only a default StandardScaler can be stored")
- 
+    
     def _preproc_to_dict(self, imputer, scaler):
         return {
             "imputer_statistics": imputer.statistics_.tolist(),
@@ -997,7 +1026,8 @@ class PipelineAssembly:
             "feature_names": list(imputer.feature_names_in_)
                              if hasattr(imputer, "feature_names_in_") else None,
         }
- 
+    
+    
     def _preproc_from_dict(self, p):
         n = len(p["imputer_statistics"])
         dummy = np.vstack([np.zeros(n), np.ones(n)])
@@ -1034,12 +1064,13 @@ class PipelineAssembly:
         # warm_start=True: a later fit() starts from these weights instead of from zero
         model.set_params(warm_start=warm_start)
         return model
-     
+    
     
     def linear_cka(self, X, Y, eps=1e-12):
         """Linear CKA between two representations of the SAME rows (row i of X and of Y are the same example,
         e.g. two layers' activations). It is NOT a measure of how alike two different datasets are: use
         data_similarity for that."""
+        
         X = self._to_array(X).astype(np.float64)
         Y = self._to_array(Y).astype(np.float64)
         if X.ndim == 0 or Y.ndim == 0:
@@ -1078,7 +1109,8 @@ class PipelineAssembly:
         if denom < eps:
             return 0.0
         return float(min(max(hsic / denom, 0.0), 1.0))
-    
+
+
     def _impute_median(self, a):
         """Return a float copy with NaNs replaced by column medians (shape unchanged)."""
         a = self._to_array(a).astype(np.float64, order="C")   # copy
@@ -1091,6 +1123,7 @@ class PipelineAssembly:
             rows, cols = np.where(np.isnan(flat))
             flat[rows, cols] = med[cols]
         return a
+    
     
     def save_model(self, conn=None, X=None, Y=None, model=None, imputer=None, scaler=None, name=None):
         if Y is None and X is not None and model is not None and not isinstance(model, str):
@@ -1255,6 +1288,7 @@ class PipelineAssembly:
         if len(x) != len(y):
             raise ValueError(f"x has {len(x)} rows but y has {len(y)}")
         return np.hstack([x.reshape(len(x), -1), y.reshape(len(y), -1)])
+        
  
     def data_similarity(self, x_a, y_a, x_b, y_b, max_rows=5000, noise_k=2.5, tau=0.25, eps=1e-12):
         """0..1: how alike two datasets are. Unlike linear CKA it does NOT need row i of one dataset to be the same
@@ -1511,7 +1545,7 @@ class PipelineAssembly:
                            
                            "fingerprint": stored_fp[:12] if stored_fp else None}
         if exact:
-            print(f"[>] loaded {key} memory {name!r} (exact data match with similarity: {best_score:.1%}")
+            print(f"[>] loaded {key} memory {name!r} (exact data match with similarity: {best_score:.1%})")
         elif exact is None:
             print(f"[>] loaded {key} memory {name!r} (Similarity: {best_score:.1%}; saved before data fingerprints existed, "
                   "so whether the data is identical is unknown)")
@@ -1914,50 +1948,6 @@ class PipelineAssembly:
             model.singular_ = np.array(p["singular"])
         return model
     
-    
-    
-    def explain_predictions(self, model, X, names=None, top_k=None):
-        """
-        model : any fitted classifier or Pipeline with predict_proba
-        names : optional display names: a dict {label: name}, e.g. {0: "No diabetes", 1: "Diabetes"} (also found
-                under str(label); a class it does not list is shown as str(label)), or a list in classes_ order
-        top_k : how many classes each ranking shows; None = all of them
-        confidence is the probability of the PREDICTED label.
-        """
-        classes = list(model.classes_)
-        if names is None:
-            lookup = {}
-        elif isinstance(names, dict):
-            lookup = names
-        else:
-            names = list(names)
-            if len(names) != len(classes):
-                raise ValueError(f"names has {len(names)} entries but the model has {len(classes)} classes")
-            lookup = dict(zip(classes, names))
-        if top_k is not None and top_k < 1:
-            raise ValueError("top_k must be at least 1, or None for every class")
-        k = len(classes) if top_k is None else min(int(top_k), len(classes))
- 
-        def display(c):
-            for candidate in (c, str(c)):
-                if candidate in lookup:
-                    return lookup[candidate]
-            return str(c)
- 
-        position = {c: i for i, c in enumerate(classes)}
-        pred = model.predict(X)                      # actual labels, no indexing needed
-        proba = model.predict_proba(X)               # columns follow classes_
- 
-        rows = []
-        for label, p in zip(pred, proba):
-            order = np.argsort(p)[::-1][:k]          # best classes first
-            rows.append({
-                "label": label,
-                "name": display(label),
-                "confidence": float(p[position[label]]),
-                "ranking": [(display(classes[i]), round(float(p[i]), 3)) for i in order],
-            })
-        return rows
  
     def model_keys(self, task=None):
         """Registered model keys in registration order, optionally only one task
