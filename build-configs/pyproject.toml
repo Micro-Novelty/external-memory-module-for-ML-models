@@ -24,9 +24,8 @@ dependencies = [
 full = ["cryptography>=3.1", "aiohttp>=3.8.3", "psutil>=5.9", "aiofiles>=0.8"]
 
 [project.urls]
-Main-Repository = "https://github.com/Micro-Novelty/external-memory-module-for-ML-models"
-Second-Repository = "https://github.com/Micro-Novelty/abstract-modules"
-Releases =  "https://github.com/Micro-Novelty/abstract-modules/releases"
+Repository = "https://github.com/Micro-Novelty/external-memory-module-for-ML-models"
+Releases =  "https://github.com/Micro-Novelty/external-memory-module-for-ML-models/releases"
 Issues =  "https://github.com/Micro-Novelty/IntegratedPipeline-Specialized-Non-LLM-AI-Agent-Framework/issues"
 Open-PRs = "https://github.com/Micro-Novelty/IntegratedPipeline-Specialized-Non-LLM-AI-Agent-Framework/pulls"
 Architecture-Docs = "https://github.com/Micro-Novelty/IntegratedPipeline-Specialized-Non-LLM-AI-Agent-Framework/blob/main/ARCHITECTURE.md"
