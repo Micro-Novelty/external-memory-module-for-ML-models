@@ -35,11 +35,9 @@ AbstractIntegratedModule or short as *AIM* is Python library that **provides an 
 
 ____________________________________________________________________________________________________________________
 ## Library Short Description
-- Development Stage on PyPi: [![PyPI version](https://img.shields.io/pypi/v/AbstractIntegratedModule.svg)](https://pypi.org/project/AbstractIntegratedModule/) Official Stable Release.
-- Author and Maintainer: Micro-Novelty and EpsitronNet-bot.
-- library Source-Code is Open-sourced with MIT License.
+- Development Stage on PyPi: [![PyPI version](https://img.shields.io/pypi/v/AbstractIntegratedModule.svg)](https://pypi.org/project/AbstractIntegratedModule/) Official Stable Release. The library source code is open-sourced with MIT License.
 - Main purpose: Provide an external memory module for scikit-learn models.
-  - Experimental: Provide a framework to build Deep learning models optimized using Cython + PipelineAssembly style external memory already augmented for Transformer and LSTM.
+  - Experimental module: Provide a framework to create Deep learning models optimized using Cython + PipelineAssembly style external memory already augmented for Transformer and LSTM.
     
 - Installation: 
   ```bash
