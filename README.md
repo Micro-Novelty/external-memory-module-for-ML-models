@@ -111,88 +111,29 @@ ________________________________________________________________________________
 
 ## Quick usage:
 - The shown code example below explains the code workflow of how PipelineAssembly should be used properly from initialization to saving a model.
-- Example using single MLP model (for other models, see NOTE below)
+- Example using single LogisticRegression model (for other models, see NOTE below)
+
 ```python
-# ____________ imports  _____________
-from sklearn.neural_network import MLPClassifier
+from sklearn.datasets import load_breast_cancer
+from sklearn.linear_model import LogisticRegression
 from AbstractIntegratedModule import PipelineAssembly
-from sklearn.model_selection import train_test_split
 
-X, y = "<All your samples here>" # <- CHANGE THIS.
-X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=42
-    )  # split the data (important).
+X, y = load_breast_cancer(return_X_y=True)
 
+pa = PipelineAssembly()
+pa.init_db("memories.db").close()   # relative paths go to Documents/PipelineAssembly/
+pa.register(LogisticRegression, "logreg")
 
-# _____________ init example workflow (1)_______________
-# put all your mlp hyperparams you will use for training and prediction inside this (defaults) dictionary:
-defaults = dict(max_iter=1000, alpha=1e-3, early_stopping=False, n_iter_no_change=20) 
-# defaults dict are NOT needed for other models except MLP (remove defaults dict when using other models).
+model, imputer, scaler = pa.load_model(X, y, like=LogisticRegression)
+if model is None:                   # first run: train and save
+    pipe = pa.new_pipeline(LogisticRegression()).fit(X, y)
+    pa.save_model(X=X, Y=y, model=pipe)
+else:                               # later runs: reuse
+    pipe = pa.build_pipeline(model, imputer, scaler)
 
-# initialize PipelineAssembly:
-mod = PipelineAssembly(mlp_defaults=defaults)
-model_name = "mlp" # "mlp" name is freely customizable, can be change to any name (Must be str).
-
-# register to PipelineAssembly, pass only the Model name (instance) and model_name:
-mod.register(MLPClassifier, model_name) 
-
-# database setup:
-db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
-conn = mod.init_db(db_path) # create the database and connections, pass db_path as argument.
-
-mod.list_memories(conn) 
-# utility function to list memories inside the database, pass conn as argument.
-
-# __model setup __
-# put the MLP and its params here:
-MODEL = {model_name: lambda: MLPClassifier(hidden_layer_sizes=(32, 16), alpha=1e-3, max_iter=1000,
-                                 early_stopping=False, n_iter_no_change=20, random_state=42, verbose=True)
-        } 
-# NOTE:
-# using this dictionary setup is a must to let PipelineAssembly do a correct model retrieval. (User can change MLPClassifier into other models the user want)
-# define MLP instance and its hyperparams inside MODEL Dict, Note that the params, hyperparams and arguments used in the MLP class have the same similarity as in the previous (defaults) dictionary.
-# MODEL can store many MLP class more than 1 inside the dictionary, allowing users to save as many models as possible.
-# for example here we only use 1 MLP Model.
-# ex: 5 separate MLP class, requires 5 separate model_name strings you need to create, and pass all the MLP classes into the MODEL dictionary with its respective model_name string for each MLP model.
-# ex with other Models:
-# MODEL = {model_name: lambda: LinearRegression()} 
-
-# choose the model based on model_name string.
-chosen_model = MODEL[model_name]()  # <- pass with extra ().
-
-
-# ________________________ Model parameters and weights retrieval (2) ________________________
-# like= parameter is used to load the model instance saved in database.
-saved_model, saved_imputer, saved_scaler = mod.load_model(X, y, like=chosen_model)
-
-# if saved_model is not None, the imputer and scaler is guaranteed to exist.
-if saved_model is not None:
-    # This function assembles a new Pipeline with the saved model parameters and weights.
-    pipeline = mod.build_pipeline(saved_model, saved_imputer, saved_scaler)   
-    # preprocess with the loaded imputer and scaler (IMPORTANT FUNCTION) after build_pipeline().
-    mod.update(pipeline, X_train, y_train)
-
-else:
-    # Build entirely new Pipeline() class with the Model you want
-    pipeline = mod.new_pipeline(chosen_model)
-    pipeline.fit(X_train, y_train)
-
-# user can initiate fine tuning before saving the model.
-
-# ____________________________ Save Model parameters (3) __________________________
-# only save if saved_model is fully None. 
-if saved_model is None:
-    # pass conn, samples, and your pipeline:
-    mod.save_model(conn, X, y, pipeline)
-else:
-    # skip saving the model parameters if previous model parameters are loaded.
-    print('[>] Saved model loaded, saving model is not needed')
-
-
-# Your prediction block below here... (or hyperparameter tuning).
+print(pipe.score(X, y))             # training accuracy, only to show it works
 ```
-
-- NOTE: See in depth explanations and other usage examples using PipelineAssembly with other Models (RandomForest, LogisticRegression, etc):
+- NOTE: See in-depth explanations and other quick usage examples using PipelineAssembly with detailed explanations for other Models: (RandomForest, MLP, LinearRegression, and more):
   - path: [pipeline_assembly_documentation.md](split-READMEs/pipeline_assembly.md)
 
 
