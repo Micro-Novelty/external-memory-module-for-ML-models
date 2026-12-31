@@ -100,7 +100,7 @@ ________________________________________________________________________________
 | **Regression** | `LinearRegression`, `Ridge`, `SGDRegressor`, `TransformedTargetRegressor` (with `Ridge` or `SGDRegressor`) |
 | **Anomaly Detection** | `IsolationForest` |
 
-> **Note:** Scikit-learn models not listed above are currently unsupported to use PipelineAssembly.`
+> **Note:**The models listed above will be paired with a single Pipeline instance with PipelineAssembly. Scikit-learn models not listed above are currently unsupported to use PipelineAssembly.`
 > _______________________________________________________________________________________
 > **GUI / Custom intuitive dashboard** for inspecting the model memories (Very useful for dissecting the model memories, training data, and weights), README : [memory_dashboard](dashboard/README.md)
 
