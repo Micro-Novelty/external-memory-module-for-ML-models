@@ -116,7 +116,7 @@ ________________________________________________________________________________
 ```python
 from sklearn.datasets import load_breast_cancer
 from sklearn.linear_model import LogisticRegression
-from AbstractIntegratedModule import PipelineAssembly
+from AbstractIntegratedModule.pipeline_assembly import PipelineAssembly
 
 X, y = load_breast_cancer(return_X_y=True)
 
