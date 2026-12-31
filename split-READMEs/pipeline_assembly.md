@@ -625,7 +625,7 @@ else:
 from sklearn.ensemble import IsolationForest
 from AbstractIntegratedModule import PipelineAssembly
 
-X = "All your samples here" # anomaly detection samples doesnt require train_test_split().
+X, y = "All your samples here" # anomaly detection samples doesnt require train_test_split().
 
 # _____________ init _______________
 mod = PipelineAssembly()
@@ -644,7 +644,7 @@ chosen_model = MODEL[model_name]()
 
 
 # ________________________ Model parameters and weights retrieval ________________________
-saved_model, saved_imputer, saved_scaler = mod.load_model(X, None, like=chosen_model) # y sample set to None.
+saved_model, saved_imputer, saved_scaler = mod.load_model(X, None, like=chosen_model) # y sample set to None, no need to be saved as it wasnt used for training.
 
 # if saved_model is not None, the imputer and scaler is guaranteed to exist.
 if saved_model is not None:
