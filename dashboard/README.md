@@ -9,6 +9,7 @@ A local web dashboard, with pixel-art and classic looks, for the model memories 
 - **Try a prediction** and **test on new data** for models that can be rebuilt without unpickling.
 - **Why didn’t my model load?** Ranks every candidate memory and compares your columns with the closest one.
 - **Health check:** lists memories with problems.
+- **Score history:** saved test results for each memory, with a trend per test file.
 - **Load history:** every recorded `load_model` call, with status, chosen memory and similarity.
 - **Compare:** two memories side by side, including scores on the same CSV.
 - **Cleanup:** delete old memories (off by default).
@@ -24,9 +25,6 @@ pip install numpy pandas scipy scikit-learn AbstractIntegratedModule
 ```
 
 Load history needs a version of `AbstractIntegratedModule` that includes the `LoadHistory` class.
-
-## Installation:
-- download dashboard python script: [dashboard_script](memory_dashboard.py)
 
 ## Quick start
 
@@ -48,7 +46,7 @@ print(engine.get_database_path(engine.db_path))
 | --- | --- |
 | `--port 9000` | Use another port (default 8765). |
 | `--allow-delete` | Enable deleting on the Cleanup page. A backup is made first. |
-| `--drift MEMORY_NAME file.csv` | Check new data for drift, print the result and exit, change MEMORY_NAME and file.csv based on your real MEMORY_NAME and file.csv you have. |
+| `--drift MEMORY_NAME file.csv` | Check new data for drift, print the result and exit. |
 
 ## Data drift
 
@@ -74,6 +72,7 @@ Drift checks look at input columns one at a time. They do not measure accuracy.
 | --- | --- |
 | `<database>.history.db` | Load history (written by the library). |
 | `<database>.drift.json` | Latest drift result for each memory. |
+| `<database>.scores.json` | The newest 100 test results of each memory. |
 
 ## Security
 
@@ -86,6 +85,7 @@ Drift checks look at input columns one at a time. They do not measure accuracy.
 *.db-wal
 *.db.key
 *.drift.json
+*.scores.json
 *.backup-*
 ```
 
