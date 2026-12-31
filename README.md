@@ -77,7 +77,8 @@ ________________________________________________________________________________
 
 
 ## Architectural flow:
-<img width="800" height="500" alt="Alur PipelineAssembly Empat Langkah" src="https://github.com/user-attachments/assets/0d9e1f7e-6736-40f6-ace0-69b6d876863c" />
+<img width="800" height="500" alt="Diagram Pipeline dengan Cabang Kondisional" src="https://github.com/user-attachments/assets/844fe44c-f5ad-4446-870c-4b3641529f0f" />
+- **User is advised to store a model into the database *if* any load_model() calls return none result**, if a model is loaded, save_model() call will be skipped. The underlying example of this workflow is shown in *Quick usage*, read [requirements](#requirements) before continuing to [quick_usage](#quick-usage).
 
 
 ________________________________________________________________________________________________
@@ -123,7 +124,7 @@ X_train, X_test, y_train, y_test = train_test_split(
     )  # split the data (important).
 
 
-# _____________ init _______________
+# _____________ init example workflow (1)_______________
 # put all your mlp hyperparams you will use for training and prediction inside this (defaults) dictionary:
 defaults = dict(max_iter=1000, alpha=1e-3, early_stopping=False, n_iter_no_change=20) 
 # defaults dict are NOT needed for other models except MLP (remove defaults dict when using other models).
@@ -142,7 +143,7 @@ conn = mod.init_db(db_path) # create the database and connections, pass db_path 
 mod.list_memories(conn) 
 # utility function to list memories inside the database, pass conn as argument.
 
-# ___________________ model setup ____________________________________
+# __model setup __
 # put the MLP and its params here:
 MODEL = {model_name: lambda: MLPClassifier(hidden_layer_sizes=(32, 16), alpha=1e-3, max_iter=1000,
                                  early_stopping=False, n_iter_no_change=20, random_state=42, verbose=True)
@@ -160,7 +161,7 @@ MODEL = {model_name: lambda: MLPClassifier(hidden_layer_sizes=(32, 16), alpha=1e
 chosen_model = MODEL[model_name]()  # <- pass with extra ().
 
 
-# ________________________ Model parameters and weights retrieval ________________________
+# ________________________ Model parameters and weights retrieval (2) ________________________
 # like= parameter is used to load the model instance saved in database.
 saved_model, saved_imputer, saved_scaler = mod.load_model(X, y, like=chosen_model)
 
@@ -178,8 +179,8 @@ else:
 
 # user can initiate fine tuning before saving the model.
 
-# ____________________________ Save Model parameters __________________________
-# only save if saved_model is fully None.
+# ____________________________ Save Model parameters (3) __________________________
+# only save if saved_model is fully None. 
 if saved_model is None:
     # pass conn, samples, and your pipeline:
     mod.save_model(conn, X, y, pipeline)
