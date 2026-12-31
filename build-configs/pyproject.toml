@@ -8,7 +8,7 @@ version = "1.4.9"
 authors = [
     {name = "Micro-Novelty", email = "hernikpuspita5@gmail.com"},
 ]
-description = "AbstractIntegratedModule (AIM) provides external memory module for scikit-learn models and DL framework with built-in external memory module."
+description = "AbstractIntegratedModule (AIM) provides external memory module for scikit-learn Pipeline and DL framework with built-in external memory module."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
