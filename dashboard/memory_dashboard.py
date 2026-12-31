@@ -159,7 +159,7 @@ async function memory(name){
  ${m.weights.length?`<h2>What the model learned</h2><p class="mute">Larger bars have more influence on the prepared (scaled) inputs. This is not proof of cause and effect. Up to 25 are shown.</p><div class="grid">${m.weights.map(bars).join("")}</div>`:`<h2>What the model learned</h2><p class="mute">This kind of model cannot be summarized as one weight per column.</p>`}
  ${m.preparation.length?`<h2>How data is prepared</h2>${table(["Column","Fills missing values with","Average","Typical spread"],m.preparation.map(r=>r.map(v=>v??"")))}`:""}
  <h2>Settings</h2>${Object.keys(m.settings).length?table(["Setting","Value"],Object.entries(m.settings)):'<p class="mute">No settings are readable without loading the saved model, which this dashboard never does.</p>'}
- <details><summary>Advanced: raw stored record</summary><pre>${esc(JSON.stringify(m.raw,null,1))}</pre></details>`;extras(m);tryBox(m);driftBox(m);scoreBox(m,m.scores)}
+ <details><summary>Advanced: raw stored record</summary><pre>${esc(JSON.stringify(m.raw,null,1))}</pre></details>`;extras(m);tryBox(m);batchBox(m);driftBox(m);scoreBox(m,m.scores)}
 async function healthPage(){
  const h=await get("/api/health"),bad=h.filter(m=>m.issues.length).length;
  app.innerHTML=`<a href="#">Back to all memories</a><h1>Health check</h1><p>${bad?`${bad} of ${h.length} models need attention.`:`No problems found in ${h.length} models.`}</p>`+h.map(m=>
@@ -202,6 +202,28 @@ function scoreBox(m,runs){
  // only the same test file gives a fair trend
  const same=runs.filter(r=>r.test_id==latest.test_id&&main(r)[0]==name);
  box.innerHTML=`<h2>Score history</h2>${same.length>1?bars({title:`${name} on ${latest.file}, oldest first`,items:same.slice(-20).map((r,i)=>[`${i+1}. ${r.tested}`,Number(main(r)[1])])}):'<p class="mute">Test the same file again after retraining to see a trend.</p>'}${table(["Tested","File","Rows",name,"Model version","Note"],[...runs].reverse().map(r=>[r.tested,`${r.file} (${r.test_id})`,r.rows,main(r)[0]==name?main(r)[1]:"different measure",r.model_id,r.same_data?"training data, too optimistic":""]))}`}
+function batchBox(m){
+ if(!m.scorable)return;
+ const box=document.createElement("section"),key="names:"+m.memory_name;
+ box.innerHTML=`<h2>Batch predictions</h2><p class="mute">Upload a CSV of inputs. The least confident rows come first, so you know what to check by hand.</p><p><input type="file" accept=".csv" aria-label="CSV to predict"> <button class="btn">Predict all</button></p><div></div><div aria-live="polite"></div>`;
+ app.querySelector("h1").nextElementSibling.after(box);
+ const file=box.querySelector("input"),[nameBox,out]=box.querySelectorAll("div");let names={},turn=0;
+ try{names=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+ file.onchange=()=>{turn++;out.innerHTML=""};
+ box.querySelector("button").onclick=async()=>{const f=file.files[0],mine=++turn;if(!f){out.textContent="Choose a CSV file first.";return}out.textContent="Predicting…";
+  try{const r=await fetch("/api/batch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:m.memory_name,csv:await f.text(),names})}),d=await r.json();
+   if(mine!=turn)return;if(!r.ok)throw Error(d.error);draw(d)}catch(e){out.textContent=e.message}};
+ function draw(d){const sure=d.classes.length>0,rows=sure?[...d.rows].sort((a,b)=>a[2]-b[2]):d.rows;
+  nameBox.innerHTML=sure&&d.classes.length<=20?`<details><summary>Name the classes</summary>${d.classes.map((c,i)=>`<p><label>${esc(c)} <input data-c="${i}" value="${esc(names[c]??"")}"></label></p>`).join("")}<p class="mute">Press “Predict all” again to apply.</p></details>`:"";
+  nameBox.oninput=e=>{const c=d.classes[e.target.dataset.c];e.target.value?names[c]=e.target.value:delete names[c];try{localStorage.setItem(key,JSON.stringify(names))}catch(x){}};
+  out.innerHTML=(sure?'<p><label>Review rows below <b></b> confidence<input type="range" min="0" max="100" value="70"></label></p><p class="mute">Confidence is the model’s own estimate, not the measured chance of being right.</p>':'<p class="mute">This model gives no confidence values.</p>')+'<p><button class="btn">Download all as CSV</button></p><div></div>';
+  const range=out.querySelector("input"),list=out.lastElementChild;
+  const show200=()=>{const t=range?+range.value:0,low=sure?rows.filter(r=>r[2]*100<t):rows;
+   if(range)out.querySelector("b").textContent=t+"%";
+   list.innerHTML=`<p>${sure?`<b>${low.length}</b> of ${rows.length} rows to review.`:`${rows.length} rows.`}${low.length>200?" Showing the first 200.":""}</p>`+(low.length?table(["CSV row","Prediction","Confidence","Top classes"],low.slice(0,200).map(r=>[r[0],r[1],r[2]===null?"none":(r[2]*100).toFixed(1)+"%",r[3]])):"")};
+  if(range)range.oninput=show200;show200();
+  out.querySelector("button").onclick=()=>{const cell=v=>{v=String(v??"");if(/^[=+@\t]|^-(?![\d.])/.test(v))v="'"+v;return `"${v.replace(/"/g,'""')}"`};
+   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([[["row","prediction","confidence","top_classes"],...d.rows].map(r=>r.map(cell).join(",")).join("\n")],{type:"text/csv"}));a.download="predictions.csv";a.click();URL.revokeObjectURL(a.href)}}}
 function driftBox(m){
  const box=document.createElement("section");
  box.innerHTML=`<h2>Check for data drift</h2><p class="mute">Upload recent production inputs as CSV with a header row. No true answers needed. The result is remembered and raises an alert.</p><p><input type="file" id="prod" accept=".csv" aria-label="Production CSV"> <button class="btn" id="drift">Check drift</button></p><div id="dout" aria-live="polite"></div>`;
@@ -346,7 +368,7 @@ onhashchange=route;route();healthCount()
  
  
 def new_engine():
-    from AbstractIntegratedModule import PipelineAssembly
+    from AbstractIntegratedModule.pipeline_assembly import PipelineAssembly
     return PipelineAssembly()
  
  
@@ -447,6 +469,46 @@ def predict_one(row, values):
             if "inner" in p:
                 out["note"] += " Values are on the transformed target scale."
     return out
+
+
+def new_helper():
+    from AbstractIntegratedModule.pipeline_assembly import PredictionHelper
+    return PredictionHelper
+    
+    
+def predict_batch(row, df, names=None):
+    helper = new_helper()
+    m, spec, model, p = rebuild(row)
+    cols = columns(p)
+    ct = p.get("column_transformer")
+    if set(map(str, cols)) <= set(df.columns):
+        x = df[[str(c) for c in cols]].copy()
+        x.columns = cols
+    elif p.get("feature_names") or ct or df.shape[1] != len(cols):
+        raise ValueError(f"The CSV needs these columns: {cols}")
+    else:
+        x = df.copy()
+    if not 0 < len(x) <= 20000:
+        raise ValueError("The CSV needs between 1 and 20,000 rows.")
+    imputer = scaler = None
+    if ct:
+        imputer = m._ct_from_dict(ct)
+    else:
+        x = x.apply(pd.to_numeric)
+        if not p.get("feature_names"):
+            x = x.to_numpy()
+        if spec.needs_preproc:
+            imputer, scaler = m._preproc_from_dict(p)
+    pipe = m.build_pipeline(model, imputer, scaler)
+    
+    if hasattr(pipe, "predict_proba") and hasattr(pipe, "classes_"):
+        out = helper.explain_predictions(pipe, x, names or None, top_k=3)
+        return {"classes": [str(c) for c in pipe.classes_], "rows": [
+            [i + 1, r["name"], r["confidence"], ", ".join(f"{n} {v:.1%}" for n, v in r["ranking"])]
+            for i, r in enumerate(out)]}
+    pred = np.asarray(pipe.predict(x))
+    return {"classes": [], "rows": [
+        [i + 1, ", ".join(map(str, np.atleast_1d(v).tolist())), None, ""] for i, v in enumerate(pred)]}
 
 
 def score(row, req):
@@ -1194,7 +1256,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         # a JSON content type cannot be sent by another website without a preflight, which is never answered
         if (self.headers.get("Host", "").split(":")[0] not in ("127.0.0.1", "localhost")
-                or self.headers.get("Content-Type") != "application/json" or self.path not in ("/api/check", "/api/score", "/api/delete", "/api/drift", "/api/predict")):
+                or self.headers.get("Content-Type") != "application/json" or self.path not in ("/api/check", "/api/score", "/api/delete", "/api/drift", "/api/predict", "/api/batch")):
             return self.send(403, "Forbidden", "text/plain")
         try:
             length = int(self.headers.get("Content-Length", 0))
@@ -1207,6 +1269,10 @@ class Handler(BaseHTTPRequestHandler):
                 rows = query("SELECT * FROM model_memory WHERE memory_name = ?", (req["name"],))
                 df = pd.read_csv(io.StringIO(req["csv"]), float_precision="round_trip")
                 data = check_drift(rows[0], df, req.get("file") or "upload")
+            elif self.path == "/api/batch":
+                rows = query("SELECT * FROM model_memory WHERE memory_name = ?", (req["name"],))
+                df = pd.read_csv(io.StringIO(req["csv"]), float_precision="round_trip")
+                data = predict_batch(rows[0], df, req.get("names"))
             elif self.path == "/api/predict":
                 rows = query("SELECT * FROM model_memory WHERE memory_name = ?", (req["name"],))
                 data = predict_one(rows[0], req["values"])
