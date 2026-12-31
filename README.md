@@ -109,7 +109,8 @@ ________________________________________________________________________________
 
 _______________________________________________________________________________________________
 
-### Quick usage:
+## Quick usage:
+- The shown code example below explains the code workflow of how PipelineAssembly should be used properly from initialization to saving a model.
 - Example using single MLP model (for other models, see NOTE below)
 ```python
 # ____________ imports  _____________
