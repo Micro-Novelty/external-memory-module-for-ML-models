@@ -54,10 +54,12 @@ ________________________________________________________________________________
 
 | Distribution Type | Architecture / Platform | Supported Python Versions | Notes |
 | :--- | :--- | :--- | :--- |
-| **Wheel (`.whl`)** | `aarch64` (`manylinux_2_17+`) | 3.10, 3.11, 3.12, 3.13 | Precompiled binary only |
-| **Wheel (`.whl`)** | `aarch64` (`musllinux_1.2+`) | 3.10, 3.11, 3.12, 3.13 | Precompiled binary only |
+| **Wheel (`.whl`)** | `aarch64` (`manylinux_2_17+`) | 3.10, 3.11, 3.12 | Precompiled binary only |
+| **Wheel (`.whl`)** | `aarch64` (`musllinux_1.2+`) | 3.10, 3.11, 3.12 | Precompiled binary only |
+| **Wheel (`.whl`)** | `x86_64` (`musllinux_1.2+`) | 3.10, 3.11, 3.12 | Precompiled binary only |
+| **Wheel (`.whl`)** | `x86_64` (`manylinux_2_17+`) | 3.10, 3.11, 3.12 | Precompiled binary only |
 | **Wheel (`.whl`)** | Windows 64-bit | 3.10, 3.11, 3.12 | Precompiled binary |
-| **Source Tarball (`.tar.gz`)** | Cross-platform / Broad architectures | Up to 3.14 | Broad compatibility across environments |
+| **Source Tarball (`.tar.gz`)** | Cross-platform / Broad architectures | Up to 3.13 | Broad compatibility across environments |
 
 - Supports Linux, Windows and macOS platform.
 
@@ -73,6 +75,18 @@ ________________________________________________________________________________
   - Model parameters retrieval only requires user to only pass the X, y samples and the model used, as arguments to the save_model() function, no constant memory strings to remember load saved parameters and weights. This provides user flexibility allowing them to continuously train their single model on other samples without creating its own specific memory name strings for each saved Model parameters.
   - PipelineAssembly have its own intuitive GUI / dashboard for inspecting the SQliite database that contain the model memories, prediction capabilities, training data, and data drift alerts. 
 
+### "Why not just joblib?"
+
+- **joblib is great for a single model on a single task**. With several models across many tasks, managing the files gets harder: you need a naming scheme and you have to track which file belongs to which data. PipelineAssembly handles that for you:
+
+- One database holds the memories instead of a folder of files.
+- No filenames to remember. Pass the training data and model class, and it finds the matching memory.
+- You can inspect what is stored with list_memories() or use the custom dashboard we have provided.
+- Less pickle. Most models are stored as JSON, and forest pickles are signature-checked before loading.
+
+- **The trade-off:** loading needs the task’s data, and only the supported models and preprocessing work. If you just need to ship one model for inference, joblib or skops is simpler.
+
+__________________________________________________________________________________
 
 ## Architectural flow:
 <img width="800" height="500" alt="Alur PipelineAssembly_ Model hingga Siap" src="https://github.com/user-attachments/assets/558e7f2a-b9bf-4524-a333-adad9e90b3e6" />
@@ -97,10 +111,12 @@ ________________________________________________________________________________
 | Task Type | Supported Models |
 | :--- | :--- |
 | **Classification** | `MLPClassifier`, `RandomForestClassifier`, `LogisticRegression`, `SGDClassifier` |
-| **Regression** | `LinearRegression`, `Ridge`, `SGDRegressor`, `TransformedTargetRegressor` (with `Ridge` or `SGDRegressor`) |
+| **Regression** | `LinearRegression`, `Ridge`, `SGDRegressor`, `TransformedTargetRegressor` (see NOTE below)|
 | **Anomaly Detection** | `IsolationForest` |
 
 > **NOTE:** The models listed above will be paired with a single Pipeline instance with PipelineAssembly. Scikit-learn models not listed above are currently unsupported to use PipelineAssembly.`
+> ______________________________________________________________________________________
+> **NOTE:** `TransformedTargetRegressor` can wrap `LinearRegression`, `Ridge` or `SGDRegressor`. Register both the wrapper and the inner model. The target transform must be a default `StandardScaler`, or `func=np.log1p` with `inverse_func=np.expm1`.
 > _______________________________________________________________________________________
 > **GUI / Custom intuitive dashboard** for inspecting the model memories (Very useful for dissecting the model memories, training data, and weights), README : [memory_dashboard](dashboard/README.md)
 
