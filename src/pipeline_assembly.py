@@ -1188,6 +1188,9 @@ class PipelineAssembly:
                 # same data (and column names) -> same name -> the new row REPLACES the old one;
                 # any other data -> a different name -> a new row for the similarity search to rank
                 name = name or self._auto_name(conn, key, digest)
+                if conn.execute("SELECT 1 FROM model_memory WHERE memory_name = ?", (name,)).fetchone():
+                    warnings.warn(f"replacing existing memory {name!r}; the previous model will be lost", stacklevel=2)
+                    
                 if blob is not None:
                     params["blob_hmac"] = self._sign_blob(self._blob_secret(create=True), name, key, blob)
                 with conn:
