@@ -368,7 +368,7 @@ onhashchange=route;route();healthCount()
  
  
 def new_engine():
-    from AbstractIntegratedModule.pipeline_assembly import PipelineAssembly
+    from AbstractIntegratedModule import PipelineAssembly
     return PipelineAssembly()
  
  
@@ -472,7 +472,7 @@ def predict_one(row, values):
 
 
 def new_helper():
-    from AbstractIntegratedModule.pipeline_assembly import PredictionHelper
+    from AbstractIntegratedModule import PredictionHelper
     return PredictionHelper
     
     
