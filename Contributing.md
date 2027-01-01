@@ -9,12 +9,15 @@ First off, thank you for considering contributing to AbstractIntegratedModule!
 - [Pull Requests](#pull-requests)
 - [development setup](#development-setup)
 - [style guidelines](#style-guidelines)
+- [Docstrings](#docstrings)
 - [source code](#source-code)
+
+
 
 
 ## How Can I Contribute?
 
-### 🐛 Reporting Bugs
+### Reporting Bugs
 
 **Before submitting a bug report:**
 - Check the [Issues](https://github.com/Micro-Novelty/IntegratedPipeline-Continous-Learning-AI-Agent-library-framework/issues) to see if it's already reported
@@ -32,7 +35,7 @@ First off, thank you for considering contributing to AbstractIntegratedModule!
    - **Actual behavior**: What happened instead
    - **Screenshots/Logs**: If applicable
 
-### 💡 Suggesting Enhancements
+### Suggesting Enhancements
 
 **Before submitting:**
 - Check existing issues for similar suggestions
@@ -47,7 +50,7 @@ First off, thank you for considering contributing to AbstractIntegratedModule!
    - **Proposed solution**: How would it work?
    - **Alternatives**: Other approaches considered
 
-### 🔧 Pull Requests
+### Pull Requests
 
 **Step-by-step:**
 1. Fork the repository
@@ -65,7 +68,7 @@ First off, thank you for considering contributing to AbstractIntegratedModule!
 - Keep changes focused (avoid unrelated fixes)
 
 
-## 💻 Development Setup
+## Development Setup
 
 ### Prerequisites
 ```bash
@@ -77,7 +80,7 @@ python --version
 - Requirements for developers to contribute (Mostly Optional): [requirements_dev](utility_setups/dev_needs.txt)
 
 
-### 📐 Style Guidelines
+### Style Guidelines
 
 Python Style
 
@@ -96,15 +99,10 @@ def predict(text,thresh=0.5):
     pass
 ```
 
-### Source Code
-- PipelineAssembly source code : [Pipeline_assembly](src/pipeline_assembly.py)
-- IntegratedPipeline source code : [IntegratedPipeline](src/integrated.py)
-- __init__ checks for imports test script  : [init](src/__init__.py)
-- [lib.rs](rust_optimization_/lib.rs) that contains Rust optimization for ModelStorage handling for IntegratedPipeline.
 
 ### Docstrings
 
-Use Google-style docstrings:
+**Use Google-style docstrings**
 
 ```python
 def function_name(param1: type, param2: type) -> return_type:
@@ -122,6 +120,13 @@ def function_name(param1: type, param2: type) -> return_type:
     """
 ```
 
+### Source Code
+- PipelineAssembly source code : [Pipeline_assembly](src/pipeline_assembly.py)
+- IntegratedPipeline source code : [IntegratedPipeline](src/integrated.py)
+- __init__ checks for imports test script  : [init](src/__init__.py)
+- [lib.rs](rust_optimization_/lib.rs) that contains Rust optimization for ModelStorage handling for IntegratedPipeline.
+
+
 
 ### 🤝 Community
 
@@ -131,9 +136,6 @@ Contact
 · GitHub Discussions: For questions and ideas
 · Email: farrelp127@gmail.com (for security issues or other necessary things only)
 
-### Recognition
-
-Contributors will be added to Contributing.md
 
 ### 📄 License
 
