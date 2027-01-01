@@ -78,7 +78,7 @@ ________________________________________________________________________________
 ### "Why not just joblib?"
 
 - **joblib is great for a single model on a single task**. With several models across many tasks, managing the files gets harder: you need a naming scheme and you have to track which file belongs to which data.
-- PipelineAssembly handles that for you:
+- **PipelineAssembly handles that for you:**
   - One database holds the memories instead of a folder of files.
   - No filenames to remember. Pass the training data and model class, and it finds the matching memory.
   - You can inspect what is stored with list_memories() or use the custom dashboard we have provided.
