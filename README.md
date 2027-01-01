@@ -37,15 +37,16 @@ ________________________________________________________________________________
 ## Library Short Description
 - Development Stage on PyPi: [![PyPI version](https://img.shields.io/pypi/v/AbstractIntegratedModule.svg)](https://pypi.org/project/AbstractIntegratedModule/) Official Stable Release. The library source code is open-sourced with MIT License.
 - Main purpose: Provide an external memory module for scikit-learn pipeline.
-  - Experimental module: Provide a framework to create Deep learning models optimized using Cython + PipelineAssembly style external memory already augmented for Transformer and LSTM.
+  - Experimental framework: Provide a framework to create Deep learning models optimized using Cython + PipelineAssembly style external memory already augmented for Transformer and LSTM.
     
-- Installation: 
+
+## Installation: 
   ```bash
   pip install AbstractIntegratedModule
   python -m pip install AbstractIntegratedModule
   python3 -m pip install AbstractIntegratedModule
   ```
-- Installation if you want to use IntegratedPipeline:
+- Installation if you want to use `IntegratedPipeline` framework:
   - ```bash
     pip install AbstractIntegratedModule[full]
     ```
