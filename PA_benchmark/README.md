@@ -1,7 +1,7 @@
 # PipelineAssembly vs joblib: `--quick` results
 
 *Generated results below are from [benchmark_script](pipeline_assembly_benchmark.py) script, consider use this script to reproduce the results yourself.*
-> **Honest Note:** The provided python benchmark script we have provided may contain contradiction regarding PipelineAssembly vs joblib behavior that may appear only in edge cases, feel free to report it in issues.
+> **Honest Note:** The provided python benchmark script we have provided may contain any wrong results regarding PipelineAssembly vs joblib behavior that may appear only in edge cases, feel free to report it in issues.
 
 ___________________________________________________________________________________
 
