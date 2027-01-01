@@ -497,6 +497,71 @@ else:
 
 ```
 
+### Using TransformedTargetRegressor with LinearRegression
+```python
+# ____________ setup _____________
+from sklearn.compose import TransformedTargetRegressor
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import SGDRegressor
+from AbstractIntegratedModule import PipelineAssembly
+
+X, y = "All your samples here"
+X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )  # split the data (important).
+
+
+# _____________ init _______________
+mod = PipelineAssembly()
+model_name = "trans_target_reg" 
+mod.register(TransformedTargetRegressor, model_name) 
+
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
+conn = mod.init_db(db_path) 
+mod.list_memories(conn) 
+
+# ___________________ model setup ____________________________________
+# for positive skewed target
+MODEL = {model_name: lambda: TransformedTargetRegressor(
+        regressor=LinearRegression(),
+        func=np.log1p,
+        inverse_func=np.expm1,
+    )}
+# using StandardScaler:
+# from sklearn.preprocessing import StandardScaler
+# MODEL = {model_name: lambda: TransformedTargetRegressor(
+#       regressor=LinearRegression(),
+#       transformer=StandardScaler()
+#    )}
+
+chosen_model = MODEL[model_name]() 
+
+
+# ________________________ Model parameters and weights retrieval ________________________
+saved_model, saved_imputer, saved_scaler = mod.load_model(X, y, like=chosen_model)
+
+# if saved_model is not None, the imputer and scaler is guaranteed to exist.
+if saved_model is not None:
+    pipeline = mod.build_pipeline(saved_model, saved_imputer, saved_scaler)   
+    mod.update(pipeline, X_train, y_train)
+
+else:
+    pipeline = mod.new_pipeline(chosen_model)
+    pipeline.fit(X_train, y_train)
+
+# ____________________________ Save Model parameters __________________________
+
+if saved_model is None:
+    mod.save_model(conn, X, y, pipeline)
+else:
+    print('[>] Saved model loaded, saving model is not needed')
+
+# Place your ML prediction setup below: 
+# ...
+
+```
+
+
 ### Using TransformedTargetRegressor with SGDRegressor
 ```python
 # ____________ setup _____________
@@ -521,6 +586,7 @@ conn = mod.init_db(db_path)
 mod.list_memories(conn) 
 
 # ___________________ model setup ____________________________________
+# for positive skewed target:
 MODEL = {model_name: lambda: TransformedTargetRegressor(
         regressor=SGDRegressor(
             loss="huber",
@@ -533,6 +599,15 @@ MODEL = {model_name: lambda: TransformedTargetRegressor(
         func=np.log1p,
         inverse_func=np.expm1,
     )}
+
+# using StandardScaler:
+# from sklearn.preprocessing import StandardScaler
+# MODEL = {model_name: lambda: TransformedTargetRegressor(
+#       regressor=SGDRegressor(loss="huber", epsilon=1.35, penalty="elasticnet",
+#           alpha=1e-3, l1_ratio=0.2, random_state=42),
+#       transformer=StandardScaler()
+#    )}
+
 chosen_model = MODEL[model_name]() 
 
 
@@ -584,12 +659,20 @@ conn = mod.init_db(db_path)
 mod.list_memories(conn) 
 
 # ___________________ model setup ____________________________________
+# for positive skewed target
 MODEL = {model_name: lambda: TransformedTargetRegressor(
         regressor=Ridge(100.0),
         func=np.log1p,
         inverse_func=np.expm1,
         
     )}
+# using StandardScaler:
+# from sklearn.preprocessing import StandardScaler
+# MODEL = {model_name: lambda: TransformedTargetRegressor(
+#       regressor=Ridge(100.0),
+#       transformer=StandardScaler()
+#    )}
+
 chosen_model = MODEL[model_name]() 
 
 
