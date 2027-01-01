@@ -91,7 +91,8 @@ ________________________________________________________________________________
 ## Architectural flow:
 <img width="800" height="500" alt="Alur PipelineAssembly_ Model hingga Siap" src="https://github.com/user-attachments/assets/558e7f2a-b9bf-4524-a333-adad9e90b3e6" />
 
-- **User is advised to create and store a Pipeline into the database *if* any load_model() calls return none result**. If a model is loaded, save_model() call will be skipped. The underlying example of this workflow is shown in *Quick usage*, read [requirements](#requirements) before continuing to [quick_usage](#quick-usage). This helps to prevent continuous memory overwrite.
+> [!IMPORTANT]
+> - **User is advised to create and store a Pipeline into the database *if* any load_model() calls return none result**. If a model is loaded, save_model() call will be skipped. The underlying example of this workflow is shown in *Quick usage*, read [requirements](#requirements) before continuing to [quick_usage](#quick-usage). This helps to prevent continuous memory overwrite.
 
 
 ________________________________________________________________________________________________
@@ -177,7 +178,7 @@ else:
 
 `y` sample needs to be stored inside the database for every model except anomaly detection models, replace `y` sample with `None` during `save_model(X=X, y=None, model=pipe)`, and `load_model(x=X, y=None, like=model)`.
 
-### `load_model` loads the wrong Model
+### `load_model` loads the wrong model
 
 - **Similar data loaded the wrong model:** with `require_exact=False`, similarity compares column distributions and pairwise correlations, so it can miss nonlinear relationships. In an XOR test with every label flipped, it reported 100% similarity and the loaded model scored 0%. A high `pa.last_match` similarity does not guarantee the model fits. Score it on labelled data before using it, or keep `require_exact=True` (the default).
 
