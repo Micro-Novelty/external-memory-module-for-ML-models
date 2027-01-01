@@ -82,6 +82,7 @@ ________________________________________________________________________________
   - Less pickle. Most models are stored as JSON, and forest pickles are signature-checked before loading.
 
 - **The trade-off:** loading needs the task’s data, and only the supported models and preprocessing work. If you just need to ship one model for inference, joblib or skops is simpler.
+- **Benchmark for PipelineAssembly vs Joblib README:** [benchmark_README](PA_benchmark/README.md).
 
 __________________________________________________________________________________
 
