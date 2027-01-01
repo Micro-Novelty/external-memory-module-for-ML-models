@@ -3,6 +3,9 @@
 *Generated results below are from [benchmark_script](pipeline_assembly_benchmark.py) script, consider use this script to reproduce the results yourself.*
 > **Honest Note:** The provided python benchmark script we have provided may contain contradiction regarding PipelineAssembly vs joblib behavior that may appear only in edge cases, feel free to report it in issues.
 
+___________________________________________________________________________________
+
+### Quick usage to use the script
 **Using `--quick` command:**
 ```
 python benchmark_pipeline_assembly.py --quick
@@ -61,6 +64,7 @@ PA finds the model from the data, while joblib is given the filename. Two points
 - `--quick` only covers 1,000 and 5,000 rows, up to 10 memories, and 2 repeats. Treat it as a smoke test, not a final benchmark.
 - The comparison is about speed and size. PA also offers data matching and signed forest blobs, whose value these charts don't measure.
 
+_________________________________________________________________________________________
 
 ### Other Matplotlib results using `--quick` cmd:
 
