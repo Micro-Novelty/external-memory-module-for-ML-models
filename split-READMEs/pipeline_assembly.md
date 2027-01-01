@@ -10,8 +10,9 @@
   - [PipelineAssembly with LinearRegression](#using-linearregression)
   - [PipelineAssembly with Ridge](#using-ridge)
   - [PipelineAssembly with SGDRegressor](#using-sgdregressor)
-  - [PipelineAssembly with TransformedTargetRegressor with SGDRegressor](#using-transformedtargetregressor-with-sgdregressor)
-  - [PipelineAssembly with TransformedTargetRegressor with Ridge](#using-transformedtargetregressor-with-ridge)
+  - [PipelineAssembly with TransformedTargetRegressor contain LinearRegression](#using-transformedtargetregressor-with-sgdregressor)
+  - [PipelineAssembly with TransformedTargetRegressor contain SGDRegressor](#using-transformedtargetregressor-with-sgdregressor)
+  - [PipelineAssembly with TransformedTargetRegressor contain Ridge](#using-transformedtargetregressor-with-ridge)
 - [Anomaly detection models](#anomaly-detection-models)
   - [PipelineAssembly with IsolationForest](#using-isolationforest)
 - NOTE: some parameters are unsaved by PipelineAssembly, for more details, read:
