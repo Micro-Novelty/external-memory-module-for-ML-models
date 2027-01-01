@@ -95,4 +95,5 @@ Drift checks look at input columns one at a time. They do not measure accuracy.
 The dashboard starts with the pixel look. Use the **Classic look** button in the navigation bar to switch to a non-pixel design, and **Pixel look** to switch back. Your browser remembers the choice.
  
 The pixel fonts load from Google Fonts. Offline, the pixel look uses a monospace font instead.
- 
+
+ > **Found any bugs?** feel free to report it in issues!
