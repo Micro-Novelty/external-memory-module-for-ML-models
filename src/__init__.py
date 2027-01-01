@@ -1,7 +1,7 @@
 """AbstractIntegratedModule: PipelineAssembly is always available, everything else loads on first use."""
 import importlib
 
-from .pipeline_assembly import PipelineAssembly, ModelSpec, MetricAdvice
+from .pipeline_assembly import PipelineAssembly, ModelSpec, MetricAdvice, PredictionHelper
 
 _EXTRAS = {"aiohttp", "aiofiles", "cryptography", "psutil"}
 
