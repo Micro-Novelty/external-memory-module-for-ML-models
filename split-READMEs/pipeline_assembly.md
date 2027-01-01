@@ -34,7 +34,7 @@ ________________________________________________________________________________
     -------------------------------------
 
     - **db_dir** : Points to user SQLite database directory meant to locate the database for memory retrieval. db_dir="data" means %LOCALAPPDATA% on Windows, ~/Library/Application Support on macOS and ~/.local/share on Linux.
-      - ex. db_dir = PipelineAssembly(db_dir="data") or PipelineAssembly(db_dir="~/my_models"). Consider db_dir="data" if Documents syncs to OneDrive or iCloud. Syncing can interfere with a live SQLite file, and it would also upload your signing key. (db_dir can be set to None most commonly, use init_db(dir_path) below for absolute path to your sqlite database).
+      - ex. db_dir = PipelineAssembly(db_dir="data") or PipelineAssembly(db_dir="~/my_models"). Consider `db_dir="data"` if Documents syncs to OneDrive or iCloud. Syncing can interfere with a live SQLite file, and it would also upload your signing key. (db_dir can be set to None most commonly, use `init_db(dir_path)` below for absolute path to your sqlite database).
       
     - **hyper_setup** : list of str, or None (default)
         MLPClassifier only. Which MLP settings are saved. None saves every setting. A list saves only those names:
@@ -87,14 +87,14 @@ ________________________________________________________________________________
         True loads pickled blobs WITHOUT checking a signature, including unsigned ones from older versions. A warning
         is issued at construction. Use it only for a database nobody else can write to.
  
-- **register(model_instance, model_name)**: model_instance MLPClassifier, LinearRegression (without ()), model_name is a str. This function is used to register a model with the respective model_name to PipelineAssembly.
+- **register(model_instance, model_name)**: `model_instance` MLPClassifier, LinearRegression (without ()), `model_name` is a str. This function is used to register a model with the respective model_name to PipelineAssembly.
 - **init_db(path_to_db)**: This function is used to initialize a single SQlite database inside the user computer automatically. argument *path_to_db = absolute path to place your SQLite database inside the computer* (path to specific user folder to create the database). 
-- **load_model(X, y, like=model_chosen**: X, y are user samples, like = model instance and params inside MODEL dict. This function is used load the saved parameters into a brand new model, where the brand new model will have an intact parameters from previous training, making it suitable for prediction. 
+- **load_model(X, y, like=model_chosen**: `X`, `y` are user samples, `like` = model instance name (ex: LogisticRegression). This function is used load the saved parameters into a brand new model, where the brand new model will have an intact parameters from previous training, making it suitable for prediction. 
 - **build_pipeline(saved_model, saved_imputer, saved_scaler)**: saved_model, saved_imputer, saved_scaler contains saved parameters that is loaded into Pipeline class needed for training and predictions.
-- **update(loaded_pipeline, X_train, y_train)**: loaded_pipeline = a Pipeline class that contains a single model that contains a loaded parameters from previous load_model(). X_train and y_train are split samples from train_test_split()
-- **new_pipeline(model)**: its function is to create a new Pipeline class if no saved model parameters are located in the database, model argument is the users model that will be placed inside Pipeline.
-- **save(conn, X, y, model)**: its function is to save a model to the database, conn is the returned variable from init_db() function that is used as persistent connections toward the SQLite database you own. X, y are samples, model is users model that will be saved to the database.
-- **list_memories(conn)**: its function is to list all memories of saved model parameters inside the database, conn argument is the returned variable from init_db() function.
+- **update(loaded_pipeline, X_train, y_train)**: loaded_pipeline = a Pipeline class that contains a single model that contains a loaded parameters from previous `load_model()`. `X_train` and `y_train` are split samples from `train_test_split()`.
+- **new_pipeline(model)**: Its function is to create a new Pipeline class if no saved model parameters are located in the database, `model` argument is the users model that will be placed inside Pipeline.
+- **save(conn, X, y, model)**: its function is to save a model to the database, `conn` is the returned variable from `init_db()` function that is used as persistent connections toward the SQLite database you own. X, y are samples, `model` is users model that will be saved to the database.
+- **list_memories(conn)**: its function is to list all memories of saved model parameters inside the database, `conn` argument is the returned variable from `init_db()` function.
 
 
 ## Classification models:
