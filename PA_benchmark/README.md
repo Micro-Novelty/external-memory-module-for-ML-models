@@ -1,7 +1,7 @@
 # PipelineAssembly vs joblib: `--quick` results
 
 *Generated results below are from [benchmark_script](pipeline_assembly_benchmark.py) script, consider use this script to reproduce the results yourself.*
-
+> **Honest Note:** The provided python benchmark script we have provided may contain contradiction regarding PipelineAssembly vs joblib behavior that may appear only in edge cases, feel free to report it in issues.
 
 **Using `--quick` command:**
 ```
@@ -64,17 +64,22 @@ PA finds the model from the data, while joblib is given the filename. Two points
 
 ### Other Matplotlib results using `--quick` cmd:
 
+___________________________________________________________________________________________
 1. _save_load results from PipelineAssembly vs joblib
 
 <img width="800" height="530" alt="1_save_load" src="https://github.com/user-attachments/assets/44e42db3-a257-4da0-9605-8e782a578846" />
 
+____________________________________________________________________________________________
 2. _load_vs_retrain results from PipelineAssembly vs joblib
 
 <img width="800" height="530" alt="2_load_vs_retrain" src="https://github.com/user-attachments/assets/2c6035b2-437e-4ea9-b504-faba547e4543" />
 
+_____________________________________________________________________________________________
 3. _file_size results from PipelineAssembly vs joblib
 <img width="800" height="530" alt="3_file_size" src="https://github.com/user-attachments/assets/3b5c61d7-be30-4476-a3d8-3183552dd679" />
 
+
+______________________________________________________________________________________________
 4. _lookup results from PipelineAssembly vs joblib
 
 <img width="800" height="530" alt="4_lookup" src="https://github.com/user-attachments/assets/eb694c52-7ec5-4a90-b325-d046bf24648d" />
