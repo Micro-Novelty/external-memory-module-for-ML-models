@@ -101,7 +101,7 @@ ________________________________________________________________________________
 
 | Requirement | Specification |
 | :--- | :--- |
-| **Python** | `v3.10 – 3.14` |
+| **Python** | `v3.10 – 3.13` |
 | **Scikit-learn** | `>= 1.5` |
 | **Input Data** | Classification, regression, or anomaly detection samples |
 
