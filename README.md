@@ -175,7 +175,9 @@ else:
 
 ```
 
-`y` is needed for every model except anomaly models.
+`y` sample needs to be stored inside the database for every model except anomaly detection models, replace `y` sample with `None` during `save_model(X=X, y=None, model=pipe)`, and `load_model(x=X, y=None, like=model)`.
+
+- **Similar data loaded the wrong model:** with `require_exact=False`, similarity compares column distributions and pairwise correlations, so it can miss nonlinear relationships. In an XOR test with every label flipped, it reported 100% similarity and the loaded model scored 0%. A high `pa.last_match` similarity does not guarantee the model fits. Score it on labelled data before using it, or keep `require_exact=True` (the default).
 
 ### `load_model` returns `(None, None, None)`
 
