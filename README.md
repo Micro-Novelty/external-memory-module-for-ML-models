@@ -20,14 +20,10 @@ ________________________________________________________________________________
 
 ## Intro:
 AbstractIntegratedModule or short as *AIM* is Python library that **provides an external memory for python scikit-learn pipeline and also regular DL models (MLP, Transformer) that is already backed by *external memory* from SQLite database to store weights as memory, each memory inside the Model is auditable, transparent, and allows user to create a different memory for the model to learn new samples. The stored weights are left unchanged *if* user does not intentionally overwrite them.** Users can firstly train the pipeline instance containing a single model, and load the required weights for that specific memory name for later usage, train the current pipeline with another task while preserving the previous trained weights as memory inside the SQlite Database.
+- The library provide a single module and a framework: **PipelineAssembly** and **IntegratedPipeline (Experimental DL framework)**.
 
 > [!IMPORTANT]
-> **AIM does not provide a standalone, new novel Deep-learning algorithms for a near-perfect continual learning behavior model**, it is a Python framework that utilized SQlite database as a way to save memory and provide an instruction to build a stateful continual learning like memory management for Machine learning pipeline.
-> 
-> The provided capability of continual learning does not provides the Model with "greater accuracy" than baseline Models, AIM is intented to provide consistent prediction performance for Machine learning Models using external memory (SQlite database) across different tasks while continuously training using the provided samples.
-> The library provide 2 main modules: **PipelineAssembly** and **IntegratedPipeline (Experimental DL framework)**.
-> 
-> For users who have used IntegratedPipeline framework in version <= 1.4.7. consider upgrade :  *pip install --upgrade AbstractIntegratedModule[full]* to use newer version of IntegratedPipeline.
+> For users who have used `IntegratedPipeline` framework in version <= 1.4.7. consider upgrade :  *pip install --upgrade AbstractIntegratedModule[full]* to use newer version of IntegratedPipeline.
 > 
 > - NOTE: All of the files provided here can be found in the main Github repository, for users who read the README in PyPi, consider visiting the official github repository:
 > - link: https://github.com/Micro-Novelty/external-memory-module-for-ML-models
