@@ -110,12 +110,12 @@ ________________________________________________________________________________
 | Task Type | Supported Models |
 | :--- | :--- |
 | **Classification** | `MLPClassifier`, `RandomForestClassifier`, `LogisticRegression`, `SGDClassifier` |
-| **Regression** | `LinearRegression`, `Ridge`, `SGDRegressor`, `TransformedTargetRegressor` (see NOTE below)|
+| **Regression** | `LinearRegression`, `Ridge`, `SGDRegressor`, `TransformedTargetRegressor`, `ElasticNet` (see NOTE below)|
 | **Anomaly Detection** | `IsolationForest` |
 
 > **NOTE:** The models listed above will be paired with a single Pipeline instance with PipelineAssembly. Scikit-learn models not listed above are currently unsupported to use PipelineAssembly.`
 > ______________________________________________________________________________________
-> **NOTE:** `TransformedTargetRegressor` can wrap `LinearRegression`, `Ridge` or `SGDRegressor`. Register both the wrapper and the inner model. The target transform must be a default `StandardScaler`, or `func=np.log1p` with `inverse_func=np.expm1`.
+> **NOTE:** `TransformedTargetRegressor` can wrap `LinearRegression`, `Ridge`, `ElasticNet` or `SGDRegressor`. Register both the wrapper and the inner model. The target transform must be a default `StandardScaler`, or `func=np.log1p` with `inverse_func=np.expm1`.
 > _______________________________________________________________________________________
 > **GUI / Custom intuitive dashboard** for inspecting the model memories (Very useful for dissecting the model memories, training data, and weights), README : [memory_dashboard](dashboard/README.md)
 
