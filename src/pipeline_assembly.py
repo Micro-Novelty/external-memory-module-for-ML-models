@@ -33,6 +33,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder
 from sklearn.utils.class_weight import compute_class_weight
 from sklearn.utils.validation import check_is_fitted
+from sklearn.linear_model import ElasticNet
 
 
 _SCHEMA_1 = """CREATE TABLE IF NOT EXISTS model_memory (
@@ -301,6 +302,9 @@ class PipelineAssembly:
                         task="anomaly", uses_blob=True, update_kind="continue")
         if issubclass(cls, (LinearRegression, Ridge)):
             return dict(dump=self._linear_dump, restore=partial(self._linear_restore, cls=cls), update=self._refit,
+                        task="regression", uses_blob=False, update_kind="refit")
+        if cls is ElasticNet:             # exact class: Lasso subclasses ElasticNet and is not covered
+            return dict(dump=self._elasticnet_dump, restore=self._elasticnet_restore, update=self._refit,
                         task="regression", uses_blob=False, update_kind="refit")
         if issubclass(cls, SGDClassifier):
             return dict(dump=self._sgd_dump, restore=partial(self._sgd_restore, cls=cls), update=self._sgd_update,
@@ -1445,6 +1449,22 @@ class PipelineAssembly:
                 detail=self.last_error)
         except Exception as e:
             print(f"[!] could not write load history: {type(e).__name__}: {e}")
+        
+
+    def _elasticnet_dump(self, m):
+        params, blob = self._linear_dump(m)
+        params["kind"] = "elasticnet"
+        params["n_iter"] = np.asarray(m.n_iter_).tolist()
+        params["dual_gap"] = np.asarray(m.dual_gap_).tolist()
+        return params, blob
+
+    def _elasticnet_restore(self, p, blob):
+        model = self._linear_restore(p, blob, cls=ElasticNet)
+        # the dummy fit left its own values here
+        for name in ("n_iter", "dual_gap"):
+            setattr(model, name + "_", np.asarray(p[name]) if isinstance(p[name], list) else p[name])
+        return model
+        
  
     def _load_model(self, conn, x, y, like, threshold, allow_version_mismatch, require_exact, strict):
         spec = self.spec_for(like)
