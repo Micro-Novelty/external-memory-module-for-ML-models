@@ -10,9 +10,11 @@
   - [PipelineAssembly with LinearRegression](#using-linearregression)
   - [PipelineAssembly with Ridge](#using-ridge)
   - [PipelineAssembly with SGDRegressor](#using-sgdregressor)
+  - [PipelineAssembly with ElasticNet](#using-elasticnet)
   - [PipelineAssembly with TransformedTargetRegressor contain LinearRegression](#using-transformedtargetregressor-with-linearregression)
   - [PipelineAssembly with TransformedTargetRegressor contain SGDRegressor](#using-transformedtargetregressor-with-sgdregressor)
   - [PipelineAssembly with TransformedTargetRegressor contain Ridge](#using-transformedtargetregressor-with-ridge)
+  - [PipelineAssembly with TransformedTargetRegressor contain ElasticNet](#using-transformedtargetregressor-with-elasticnet)
 - [Anomaly detection models](#anomaly-detection-models)
   - [PipelineAssembly with IsolationForest](#using-isolationforest)
 - NOTE: some parameters are unsaved by PipelineAssembly, for more details, read:
@@ -498,6 +500,57 @@ else:
 
 ```
 
+### Using ElasticNet
+```python
+# ____________ setup _____________
+from sklearn.linear_model import ElasticNet
+from sklearn.model_selection import train_test_split
+from AbstractIntegratedModule import PipelineAssembly
+
+X, y = "All your samples here"
+X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )  # split the data (important).
+
+
+# _____________ init _______________
+mod = PipelineAssembly()
+model_name = "enet" 
+mod.register(ElasticNet, model_name) 
+
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
+conn = mod.init_db(db_path) 
+mod.list_memories(conn) 
+
+# ___________________ model setup ____________________________________
+MODEL = {model_name: lambda: ElasticNet(alpha=0.1, l1_ratio=0.5)}
+chosen_model = MODEL[model_name]() 
+
+
+# ________________________ Model parameters and weights retrieval ________________________
+saved_model, saved_imputer, saved_scaler = mod.load_model(X, y, like=chosen_model)
+
+# if saved_model is not None, the imputer and scaler is guaranteed to exist.
+if saved_model is not None:
+    pipeline = mod.build_pipeline(saved_model, saved_imputer, saved_scaler)   
+    mod.update(pipeline, X_train, y_train)
+
+else:
+    pipeline = mod.new_pipeline(chosen_model)
+    pipeline.fit(X_train, y_train)
+
+# ____________________________ Save Model parameters __________________________
+
+if saved_model is None:
+    mod.save_model(conn, X, y, pipeline)
+else:
+    print('[>] Saved model loaded, saving model is not needed')
+
+# Place your ML prediction setup below: 
+# ...
+
+```
+
 ### Using TransformedTargetRegressor with LinearRegression
 ```python
 # ____________ setup _____________
@@ -671,6 +724,71 @@ MODEL = {model_name: lambda: TransformedTargetRegressor(
 # from sklearn.preprocessing import StandardScaler
 # MODEL = {model_name: lambda: TransformedTargetRegressor(
 #       regressor=Ridge(100.0),
+#       transformer=StandardScaler()
+#    )}
+
+chosen_model = MODEL[model_name]() 
+
+
+# ________________________ Model parameters and weights retrieval ________________________
+saved_model, saved_imputer, saved_scaler = mod.load_model(X, y, like=chosen_model)
+
+# if saved_model is not None, the imputer and scaler is guaranteed to exist.
+if saved_model is not None:
+    pipeline = mod.build_pipeline(saved_model, saved_imputer, saved_scaler)   
+    mod.update(pipeline, X_train, y_train)
+
+else:
+    pipeline = mod.new_pipeline(chosen_model)
+    pipeline.fit(X_train, y_train)
+
+# ____________________________ Save Model parameters __________________________
+
+if saved_model is None:
+    mod.save_model(conn, X, y, pipeline)
+else:
+    print('[>] Saved model loaded, saving model is not needed')
+
+# Place your ML prediction setup below: 
+# ...
+
+```
+
+### Using TransformedTargetRegressor with ElasticNet
+```python
+# ____________ setup _____________
+from sklearn.compose import TransformedTargetRegressor
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import ElasticNet
+from AbstractIntegratedModule import PipelineAssembly
+
+X, y = "All your samples here"
+X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )  # split the data (important).
+
+
+# _____________ init _______________
+mod = PipelineAssembly()
+model_name = "trans_target_enet" 
+mod.register(TransformedTargetRegressor, model_name) 
+
+db_path = "C:/path/to/your/memory_storage.db" # <- (CHANGE THIS) place the database to your folder you want.
+conn = mod.init_db(db_path) 
+mod.list_memories(conn) 
+
+# ___________________ model setup ____________________________________
+# for positive skewed target
+MODEL = {model_name: lambda: TransformedTargetRegressor(
+        regressor=ElasticNet(alpha=0.1, l1_ratio=0.5),
+        func=np.log1p,
+        inverse_func=np.expm1,
+        
+    )}
+# using StandardScaler:
+# from sklearn.preprocessing import StandardScaler
+# MODEL = {model_name: lambda: TransformedTargetRegressor(
+#       regressor=ElasticNet(alpha=0.1, l1_ratio=0.5),
 #       transformer=StandardScaler()
 #    )}
 
